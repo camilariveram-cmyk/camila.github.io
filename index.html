@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio · Terreno Análisis y Regresión Lineal</title>
+  <style>
+    :root {
+      --bg-a: #e8f1ff;
+      --bg-b: #f3eaff;
+      --bg-c: #e6fbf4;
+      --bg-d: #fff3e6;
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --border-soft: rgba(255, 255, 255, 0.95);
+      --blue-pastel: #dbeafe;
+      --blue-deep: #1d4ed8;
+      --lilac-pastel: #ede9fe;
+      --lilac-deep: #5b21b6;
+      --mint-pastel: #d1fae5;
+      --mint-deep: #047857;
+      --peach-pastel: #ffedd5;
+      --peach-deep: #c2410c;
+      --shadow-sm: 0 10px 26px rgba(30, 41, 59, 0.06);
+      --shadow-lg: 0 22px 48px rgba(30, 58, 138, 0.14);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 40px 22px;
+      background-color: #f6f8fc;
+      background-image:
+        radial-gradient(circle at 8% 12%, var(--bg-a) 0%, transparent 42%),
+        radial-gradient(circle at 92% 14%, var(--bg-b) 0%, transparent 44%),
+        radial-gradient(circle at 82% 90%, var(--bg-c) 0%, transparent 46%),
+        radial-gradient(circle at 16% 88%, var(--bg-d) 0%, transparent 42%);
+      background-attachment: fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      animation: fadeSlide 0.5s ease-out;
+    }
+
+    /* CABECERA ESTILO PASTEL ELEGANTE */
+    .banner {
+      background: linear-gradient(120deg, #dbeafe 0%, #ede9fe 52%, #d1fae5 100%);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 36px 38px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .banner::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      top: -120px;
+      right: -70px;
+      pointer-events: none;
+    }
+
+    .banner-content {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--blue-deep);
+      border: 1px solid rgba(29, 78, 216, 0.16);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .banner h1 {
+      font-size: clamp(1.75rem, 3.4vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .banner p {
+      font-size: 1rem;
+      color: var(--ink-soft);
+    }
+
+    /* GRID DE MÓDULOS */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 26px;
+    }
+
+    .module {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 30px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .module:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .module.analisis {
+      background: linear-gradient(170deg, rgba(219, 234, 254, 0.65) 0%, rgba(255, 255, 255, 0.92) 55%);
+    }
+
+    .module.regresion {
+      background: linear-gradient(170deg, rgba(237, 233, 254, 0.7) 0%, rgba(255, 255, 255, 0.92) 55%);
+    }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .badge-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .analisis .badge-icon {
+      background: var(--blue-pastel);
+      color: var(--blue-deep);
+      box-shadow: inset 0 0 0 1px rgba(29, 78, 216, 0.15);
+    }
+
+    .regresion .badge-icon {
+      background: var(--lilac-pastel);
+      color: var(--lilac-deep);
+      box-shadow: inset 0 0 0 1px rgba(91, 33, 182, 0.15);
+    }
+
+    .module-kicker {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    .analisis .module-kicker { color: var(--blue-deep); }
+    .regresion .module-kicker { color: var(--lilac-deep); }
+
+    .module h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .module-summary {
+      font-size: 0.94rem;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+    }
+
+    .contents-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .contents-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .contents-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .contents-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.89rem;
+      color: var(--ink);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .analisis .dot { background: #3b82f6; }
+    .regresion .dot { background: #7c3aed; }
+
+    .contents-list strong {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      padding: 14px 22px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.96rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .analisis .cta-btn {
+      background: var(--blue-pastel);
+      color: var(--blue-deep);
+      border: 1.5px solid rgba(29, 78, 216, 0.22);
+    }
+
+    .analisis .cta-btn:hover {
+      background: #bfdbfe;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.14);
+    }
+
+    .regresion .cta-btn {
+      background: var(--lilac-pastel);
+      color: var(--lilac-deep);
+      border: 1.5px solid rgba(91, 33, 182, 0.22);
+    }
+
+    .regresion .cta-btn:hover {
+      background: #ddd6fe;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(109, 40, 217, 0.14);
+    }
+
+    .cta-btn svg {
+      transition: transform 0.2s ease;
+    }
+
+    .cta-btn:hover svg {
+      transform: translateX(4px);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 22px 14px;
+      }
+      .banner {
+        padding: 26px 22px;
+      }
+      .module {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="banner">
+      <div class="banner-content">
+        <span class="eyebrow">Menú Principal</span>
+        <h1>Terreno Análisis y Regresión Lineal</h1>
+        <p>Selecciona un dashboard para revisar el detalle de su contenido interactivo.</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- TARJETA 1: TERRENO ANÁLISIS -->
+      <section class="module analisis">
+        <div>
+          <div class="module-header">
+            <div class="badge-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                <rect x="3" y="16" width="7" height="5" rx="1.5" />
+              </svg>
+            </div>
+            <div>
+              <span class="module-kicker">Módulo 01</span>
+              <h2>Terreno Análisis</h2>
+            </div>
+          </div>
+
+          <p class="module-summary">
+            Vista exploratoria general de los terrenos para examinar cómo se comportan según la ubicación y el tipo de predio.
+          </p>
+
+          <div class="contents-box">
+            <div class="contents-title">¿Qué contiene?</div>
+            <ul class="contents-list">
+              <li>
+                <span class="dot"></span>
+                <span><strong>Filtros interactivos:</strong> selección por parroquia y zona (Rural o Urbano).</span>
+              </li>
+              <li>
+                <span class="dot"></span>
+                <span><strong>Tarjetas de indicadores:</strong> resumen visual de métricas clave con estilo pastel.</span>
+              </li>
+              <li>
+                <span class="dot"></span>
+                <span><strong>Gráficas y controles:</strong> visualización comparativa de datos y ajuste de parámetros.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <a href="terreno%20analisis.html" class="cta-btn">
+          <span>Entrar a Terreno Análisis</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </section>
+
+      <!-- TARJETA 2: REGRESIÓN LINEAL -->
+      <section class="module regresion">
+        <div>
+          <div class="module-header">
+            <div class="badge-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 19 21 5" />
+                <circle cx="7" cy="16" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="17" cy="8" r="2" />
+              </svg>
+            </div>
+            <div>
+              <span class="module-kicker">Módulo 02</span>
+              <h2>Regresión Lineal</h2>
+            </div>
+          </div>
+
+          <p class="module-summary">
+            Análisis estadístico y simulación interactiva de la relación lineal entre el metraje (x) y el valor (y) de los terrenos.
+          </p>
+
+          <div class="contents-box">
+            <div class="contents-title">¿Qué contiene?</div>
+            <ul class="contents-list">
+              <li>
+                <span class="dot"></span>
+                <span><strong>Covarianza, r de Pearson y R²:</strong> medición de asociación y ajuste del modelo.</span>
+              </li>
+              <li>
+                <span class="dot"></span>
+                <span><strong>Dispersión, residuos y costo J(θ):</strong> recta ajustada, análisis de residuos y control de θ₀ y θ₁.</span>
+              </li>
+              <li>
+                <span class="dot"></span>
+                <span><strong>Error (MSE), parroquias y conclusiones:</strong> comparación por error y síntesis de resultados.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <a href="regresion%20lineal.html" class="cta-btn">
+          <span>Entrar a Regresión Lineal</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
