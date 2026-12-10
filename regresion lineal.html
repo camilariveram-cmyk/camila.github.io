@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Dinámico de Regresión Lineal - Metraje vs Valor</title>
+  <style>
+    :root {
+      --bg-pastel-1: #eef6ff;
+      --bg-pastel-2: #f5f3ff;
+      --bg-pastel-3: #ecfdf5;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-alt: #f8fafc;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --indigo: #4f46e5;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 26px rgba(30, 58, 138, 0.08);
+      --shadow-hover: 0 14px 32px rgba(30, 58, 138, 0.14);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-pastel-1) 0%, var(--bg-pastel-2) 52%, var(--bg-pastel-3) 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    /* ENCABEZADO */
+    .header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0d9488 100%);
+      color: #fff;
+      padding: 22px 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-home {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: all 0.18s ease;
+    }
+
+    .btn-home:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      backdrop-filter: blur(6px);
+    }
+
+    /* BARRA DE FILTROS Y SIMULADOR */
+    .toolbar {
+      background: #fff7ed;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      align-items: end;
+      backdrop-filter: blur(8px);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    select, input[type="number"] {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.92rem;
+      color: var(--text);
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .pred-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+    }
+
+    .pred-box strong {
+      display: block;
+      font-size: 1.08rem;
+      color: #1d4ed8;
+    }
+
+    /* PANEL DINÁMICO DE THETA 0 Y THETA 1 */
+    .theta-panel {
+      background: #f5f3ff;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .theta-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-opt {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      color: #0f766e;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-opt:hover {
+      background: #ccfbf1;
+      transform: translateY(-1px);
+    }
+
+    .theta-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .theta-controls { grid-template-columns: 1fr; }
+    }
+
+    .slider-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .slider-inputs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .num-mini {
+      width: 118px;
+      padding: 6px 8px !important;
+      font-size: 0.85rem !important;
+      text-align: right;
+    }
+
+    /* TARJETAS PRINCIPALES */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--accent);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kpi:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kpi:nth-child(1) { background: #eff6ff; border-top-color: var(--accent); }
+    .kpi:nth-child(2) { background: #ffe4e6; border-top-color: var(--rose); }
+    .kpi:nth-child(3) { background: #ede9fe; border-top-color: var(--indigo); }
+    .kpi:nth-child(4) { background: #d1fae5; border-top-color: var(--teal); }
+    .kpi:nth-child(5) { background: #fef3c7; border-top-color: var(--amber); }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: #334155;
+    }
+
+    /* INTERPRETACIÓN DE COVARIANZA, PEARSON Y EMC */
+    .interp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .interp-grid { grid-template-columns: 1fr; }
+    }
+
+    .interp-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      color: #134e4a;
+    }
+
+    .interp-box.mse-interp {
+      background: #fdf2f8;
+      border-color: #fbcfe8;
+      color: #831843;
+    }
+
+    .interp-box strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    /* SECCIÓN DE GRÁFICAS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .charts-grid .card:nth-child(1) { background: #eff6ff; }
+    .charts-grid .card:nth-child(2) { background: #fdf2f8; }
+    .charts-grid .card:nth-child(3) { background: #f0fdfa; }
+    .charts-grid .card:nth-child(4) { background: #fefce8; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-head h2 {
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    .card-head span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    svg.chart {
+      width: 100%;
+      height: 285px;
+      display: block;
+    }
+
+    .caption {
+      font-size: 0.8rem;
+      color: #334155;
+      margin-top: 8px;
+    }
+
+    /* SECCIÓN 5: ANÁLISIS DEL ERROR MÁS BAJO ENTRE PARROQUIAS */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .analysis-grid { grid-template-columns: 1fr; }
+    }
+
+    .winner-box {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .winner-badge {
+      display: inline-block;
+      width: fit-content;
+      background: #0d9488;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .winner-box h3 {
+      font-size: 1.25rem;
+      color: #115e59;
+    }
+
+    .winner-box p {
+      font-size: 0.88rem;
+      color: #134e4a;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    tbody tr.best-row {
+      background: #f0fdfa;
+      font-weight: 600;
+    }
+
+    .tag-min {
+      background: #0d9488;
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    /* CONCLUSIONES SUSTENTADAS */
+    .conclusions-card {
+      background: #f3e8ff;
+    }
+
+    .conclusions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      list-style: none;
+    }
+
+    .conclusions-grid li {
+      background: rgba(255, 255, 255, 0.9);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .conclusions-grid li strong {
+      display: block;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CABECERA -->
+    <header class="header">
+      <div>
+        <h1>Dashboard Dinámico de Regresión Lineal · Metraje (x) vs Valor (y)</h1>
+        <p>Modelo matemático h<sub>θ</sub>(x) = θ<sub>0</sub> + θ<sub>1</sub>x, Covarianza, Error Medio Cuadrático (MSE), Función de Costo J(θ<sub>0</sub>), J(θ<sub>1</sub>), Residuos, r de Pearson y R²</p>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn-home">← Inicio</a>
+        <div class="pill" id="pillCount">Muestra activa: 195 terrenos</div>
+      </div>
+    </header>
+
+    <!-- FILTROS Y SIMULADOR -->
+    <section class="toolbar">
+      <div class="field">
+        <label for="parroquiaFilter">Filtrar por Parroquia</label>
+        <select id="parroquiaFilter">
+          <option value="TODAS">Todas las Parroquias (195)</option>
+          <option value="San Joaquin">San Joaquín (35)</option>
+          <option value="Tarqui">Tarqui (30)</option>
+          <option value="Ricaurte">Ricaurte (30)</option>
+          <option value="El Valle">El Valle (30)</option>
+          <option value="Santa Isabel">Santa Isabel (30)</option>
+          <option value="El Batan">El Batán (20)</option>
+          <option value="Turi">Turi (20)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="zonaFilter">Filtrar por Zona</label>
+        <select id="zonaFilter">
+          <option value="TODAS">Rural y Urbano</option>
+          <option value="Rural">Solo Rural (163)</option>
+          <option value="Urbano">Solo Urbano (32)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="simMetraje">Simular Metraje x (m²)</label>
+        <input type="number" id="simMetraje" value="1000" min="1" step="50" />
+      </div>
+
+      <div class="pred-box">
+        <span>Valor Estimado h<sub>θ</sub>(x) con el modelo activo:</span>
+        <strong id="simResultado">$0.00</strong>
+      </div>
+    </section>
+
+    <!-- CONTROL DINÁMICO DE THETA 0 Y THETA 1 -->
+    <section class="theta-panel">
+      <div class="theta-top">
+        <div>
+          <strong style="font-size: 0.98rem; color: var(--primary);">Control Dinámico de Parámetros θ<sub>0</sub> y θ<sub>1</sub></strong>
+          <p style="font-size: 0.82rem; color: var(--muted);" id="thetaModeHint">
+            Conservando datos del Excel: los parámetros se calculan por mínimos cuadrados (puedes editarlos o mover los controles para probar otros valores).
+          </p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+          <div class="mode-switch">
+            <button class="mode-btn active" id="btnModeExcel" type="button">Datos Excel (Óptimo)</button>
+            <button class="mode-btn" id="btnModeManual" type="button">Ajustar θ<sub>0</sub> y θ<sub>1</sub></button>
+          </div>
+          <button class="btn-opt" id="btnResetOpt" type="button">Volver al Óptimo del Excel</button>
+        </div>
+      </div>
+
+      <div class="theta-controls">
+        <div class="slider-card">
+          <div class="slider-header">
+            <span>Intercepto θ<sub>0</sub> ($)</span>
+            <span style="color: var(--teal); font-size: 0.78rem;" id="optT0Label">Óptimo: --</span>
+          </div>
+          <div class="slider-inputs">
+            <input type="range" id="rangeT0" step="1000" />
+            <input type="number" id="numT0" class="num-mini" step="100" />
+          </div>
+        </div>
+
+        <div class="slider-card">
+          <div class="slider-header">
+            <span>Pendiente θ<sub>1</sub> ($/m²)</span>
+            <span style="color: var(--amber); font-size: 0.78rem;" id="optT1Label">Óptimo: --</span>
+          </div>
+          <div class="slider-inputs">
+            <input type="range" id="rangeT1" step="0.5" />
+            <input type="number" id="numT1" class="num-mini" step="0.1" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIs: MODELO, MSE, COVARIANZA, r PEARSON, R^2 -->
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">1. Modelo Matemático h<sub>θ</sub>(x) = θ<sub>0</sub> + θ<sub>1</sub>x</div>
+        <div class="formula-pill" id="kpiEcuacion">ŷ = -- + -- x</div>
+        <div class="kpi-sub" id="kpiThetas">θ₀: -- | θ₁: -- $/m²</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">2. Error Medio Cuadrático (MSE)</div>
+        <div class="kpi-val" id="kpiMSE">--</div>
+        <div class="kpi-sub" id="kpiRMSE">RMSE: -- | Costo J(θ): --</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">Covarianza Cov(x, y)</div>
+        <div class="kpi-val" id="kpiCov">--</div>
+        <div class="kpi-sub" id="kpiCovPob">Poblacional: --</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">6. Correlación r de Pearson</div>
+        <div class="kpi-val" id="kpiPearson">--</div>
+        <div class="kpi-sub" id="kpiPearsonText">Relación lineal entre Metraje y Valor</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">7. Coeficiente de Determinación R²</div>
+        <div class="kpi-val" id="kpiR2">--</div>
+        <div class="kpi-sub" id="kpiR2Text">Varianza del Valor explicada por Metraje</div>
+      </div>
+    </section>
+
+    <!-- INTERPRETACIÓN DE COVARIANZA, PEARSON Y EMC -->
+    <section class="interp-grid">
+      <div class="interp-box" id="interpCovPearson">
+        <strong>Interpretación de Covarianza y Correlación de Pearson</strong>
+        <span>--</span>
+      </div>
+      <div class="interp-box mse-interp" id="interpMSE">
+        <strong>Interpretación del Error Medio Cuadrático (EMC / MSE)</strong>
+        <span>--</span>
+      </div>
+    </section>
+
+    <!-- GRÁFICAS: DISPERSIÓN, RESIDUOS, J vs THETA_0, J vs THETA_1 -->
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>4. Diagrama de Dispersión y Recta Ajustada</h2>
+          <span>Metraje (x) vs Valor (y)</span>
+        </div>
+        <div id="scatterContainer"></div>
+        <p class="caption" id="scatterAnalysis">Puntos azules: datos del Excel. Línea roja: recta h<sub>θ</sub>(x) = θ<sub>0</sub> + θ<sub>1</sub>x con tus parámetros actuales.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Visualización de Residuos (eᵢ = yᵢ − ŷᵢ)</h2>
+          <span>Capacidad predictiva</span>
+        </div>
+        <div id="residualsContainer"></div>
+        <p class="caption" id="residualsAnalysis">Residuos respecto a la línea cero (eᵢ = 0).</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>3a. Función de Costo J(θ<sub>0</sub>) vs θ<sub>0</sub></h2>
+          <span>θ<sub>1</sub> actual fijo</span>
+        </div>
+        <div id="cost0Container"></div>
+        <p class="caption" id="cost0Caption">Punto rojo: θ₀ actual. Punto verde: θ₀ óptimo que minimiza el costo J.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>3b. Función de Costo J(θ<sub>1</sub>) vs θ<sub>1</sub></h2>
+          <span>θ<sub>0</sub> actual fijo</span>
+        </div>
+        <div id="cost1Container"></div>
+        <p class="caption" id="cost1Caption">Punto rojo: θ₁ actual. Punto verde: θ₁ óptimo que minimiza el costo J.</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: ANÁLISIS DEL ERROR MÁS BAJO ENTRE PARROQUIAS -->
+    <section class="card">
+      <div class="card-head">
+        <h2>5. Análisis Comparativo del Error Más Bajo entre Parroquias</h2>
+        <span>Haz clic en una fila para cargar su modelo óptimo del Excel</span>
+      </div>
+
+      <div class="analysis-grid">
+        <div class="winner-box">
+          <div>
+            <span class="winner-badge">Menor Error Cuadrático (MSE / RMSE)</span>
+            <h3 id="bestParroquiaTitle" style="margin-top: 8px;">--</h3>
+          </div>
+          <p id="bestParroquiaDesc">--</p>
+          <p id="bestR2Desc" style="font-size: 0.82rem; border-top: 1px solid #99f6e4; padding-top: 10px;">--</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parroquia</th>
+                <th>n</th>
+                <th>Modelo h<sub>θ</sub>(x) = θ<sub>0</sub> + θ<sub>1</sub>x</th>
+                <th>MSE ($²)</th>
+                <th>RMSE ($)</th>
+                <th>r Pearson</th>
+                <th>R²</th>
+              </tr>
+            </thead>
+            <tbody id="parroquiasTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONCLUSIONES SUSTENTADAS -->
+    <section class="card conclusions-card">
+      <div class="card-head">
+        <h2>Conclusiones Sustentadas en los Resultados Estadísticos</h2>
+        <span>Actualizadas según el filtro activo</span>
+      </div>
+      <ul class="conclusions-grid" id="conclusionsGrid"></ul>
+    </section>
+  </div>
+
+  <script>
+    // 195 REGISTROS DE TERRENOSFINAL4.xlsx (Metraje = x, Valor = y)
+    const DATA = [
+      {id:1,m:3485,v:169000,zone:"Rural",par:"Tarqui"},
+      {id:2,m:1333,v:95000,zone:"Rural",par:"Tarqui"},
+      {id:3,m:4243,v:45000,zone:"Rural",par:"Tarqui"},
+      {id:4,m:1000,v:63900,zone:"Rural",par:"Tarqui"},
+      {id:5,m:160,v:13500,zone:"Rural",par:"Tarqui"},
+      {id:6,m:1770,v:80000,zone:"Rural",par:"Tarqui"},
+      {id:7,m:320,v:19000,zone:"Rural",par:"Tarqui"},
+      {id:8,m:300,v:34500,zone:"Rural",par:"Tarqui"},
+      {id:9,m:4049,v:75000,zone:"Rural",par:"Tarqui"},
+      {id:10,m:550,v:39500,zone:"Rural",par:"Tarqui"},
+      {id:11,m:160,v:13500,zone:"Rural",par:"Tarqui"},
+      {id:12,m:3500,v:60000,zone:"Rural",par:"Tarqui"},
+      {id:13,m:10000,v:220000,zone:"Rural",par:"Tarqui"},
+      {id:14,m:1321.5,v:70000,zone:"Rural",par:"Tarqui"},
+      {id:15,m:11000,v:500000,zone:"Rural",par:"Tarqui"},
+      {id:16,m:1210,v:45000,zone:"Rural",par:"Tarqui"},
+      {id:17,m:1572,v:70000,zone:"Rural",par:"Tarqui"},
+      {id:18,m:13000,v:195000,zone:"Rural",par:"Tarqui"},
+      {id:19,m:647.5,v:26000,zone:"Rural",par:"Tarqui"},
+      {id:20,m:5300,v:90000,zone:"Rural",par:"Tarqui"},
+      {id:21,m:250,v:25000,zone:"Rural",par:"Tarqui"},
+      {id:22,m:2080,v:96000,zone:"Rural",par:"Tarqui"},
+      {id:23,m:500,v:30000,zone:"Rural",par:"Tarqui"},
+      {id:24,m:10000,v:220000,zone:"Rural",par:"Tarqui"},
+      {id:25,m:2620,v:150000,zone:"Rural",par:"Tarqui"},
+      {id:26,m:12000,v:210000,zone:"Rural",par:"Tarqui"},
+      {id:27,m:120000,v:900000,zone:"Rural",par:"Tarqui"},
+      {id:28,m:66000,v:480000,zone:"Rural",par:"Tarqui"},
+      {id:29,m:40000,v:750000,zone:"Rural",par:"Tarqui"},
+      {id:30,m:22086,v:566175,zone:"Rural",par:"Tarqui"},
+      {id:31,m:1000,v:100000,zone:"Rural",par:"El Valle"},
+      {id:32,m:280,v:39000,zone:"Rural",par:"El Valle"},
+      {id:33,m:150,v:18000,zone:"Rural",par:"El Valle"},
+      {id:34,m:300,v:35000,zone:"Rural",par:"El Valle"},
+      {id:35,m:500,v:60000,zone:"Rural",par:"El Valle"},
+      {id:36,m:1200,v:90000,zone:"Rural",par:"El Valle"},
+      {id:37,m:12000,v:300000,zone:"Rural",par:"El Valle"},
+      {id:38,m:2000,v:100000,zone:"Rural",par:"El Valle"},
+      {id:39,m:400,v:60000,zone:"Rural",par:"El Valle"},
+      {id:40,m:850,v:62000,zone:"Rural",par:"El Valle"},
+      {id:41,m:250,v:32000,zone:"Rural",par:"El Valle"},
+      {id:42,m:7680,v:300000,zone:"Rural",par:"El Valle"},
+      {id:43,m:1000,v:115000,zone:"Rural",par:"El Valle"},
+      {id:44,m:300,v:27000,zone:"Rural",par:"El Valle"},
+      {id:45,m:2338,v:257000,zone:"Rural",par:"El Valle"},
+      {id:46,m:375,v:38000,zone:"Rural",par:"El Valle"},
+      {id:47,m:1423,v:75000,zone:"Rural",par:"El Valle"},
+      {id:48,m:1400,v:99000,zone:"Rural",par:"El Valle"},
+      {id:49,m:2500,v:112000,zone:"Rural",par:"El Valle"},
+      {id:50,m:2500,v:130000,zone:"Rural",par:"El Valle"},
+      {id:51,m:16667,v:500000,zone:"Rural",par:"El Valle"},
+      {id:52,m:1600,v:90000,zone:"Rural",par:"El Valle"},
+      {id:53,m:1500,v:80000,zone:"Rural",par:"El Valle"},
+      {id:54,m:1500,v:68000,zone:"Rural",par:"El Valle"},
+      {id:55,m:1800,v:75000,zone:"Rural",par:"El Valle"},
+      {id:56,m:1000,v:63000,zone:"Rural",par:"El Valle"},
+      {id:57,m:2000,v:135000,zone:"Rural",par:"El Valle"},
+      {id:58,m:2755,v:110000,zone:"Rural",par:"El Valle"},
+      {id:59,m:2000,v:220000,zone:"Rural",par:"El Valle"},
+      {id:60,m:4000,v:671160,zone:"Rural",par:"El Valle"},
+      {id:61,m:226,v:45000,zone:"Rural",par:"Ricaurte"},
+      {id:62,m:1100,v:140000,zone:"Rural",par:"Ricaurte"},
+      {id:63,m:220,v:66000,zone:"Urbano",par:"Ricaurte"},
+      {id:64,m:1320,v:225000,zone:"Rural",par:"Ricaurte"},
+      {id:65,m:416,v:125000,zone:"Rural",par:"Ricaurte"},
+      {id:66,m:200,v:47000,zone:"Rural",par:"Ricaurte"},
+      {id:67,m:364,v:91000,zone:"Rural",par:"Ricaurte"},
+      {id:68,m:343,v:90000,zone:"Urbano",par:"Ricaurte"},
+      {id:69,m:841,v:142000,zone:"Rural",par:"Ricaurte"},
+      {id:70,m:762,v:120000,zone:"Rural",par:"Ricaurte"},
+      {id:71,m:480,v:125000,zone:"Urbano",par:"Ricaurte"},
+      {id:72,m:535.9,v:92000,zone:"Rural",par:"Ricaurte"},
+      {id:73,m:1000,v:95000,zone:"Rural",par:"Ricaurte"},
+      {id:74,m:20000,v:2600000,zone:"Rural",par:"Ricaurte"},
+      {id:75,m:2275,v:395000,zone:"Rural",par:"Ricaurte"},
+      {id:76,m:1420,v:220000,zone:"Rural",par:"Ricaurte"},
+      {id:77,m:368,v:92000,zone:"Rural",par:"Ricaurte"},
+      {id:78,m:1915,v:190000,zone:"Rural",par:"Ricaurte"},
+      {id:79,m:337.9,v:105000,zone:"Urbano",par:"Ricaurte"},
+      {id:80,m:5000,v:350000,zone:"Rural",par:"Ricaurte"},
+      {id:81,m:1214,v:170000,zone:"Rural",par:"Ricaurte"},
+      {id:82,m:12000,v:1400000,zone:"Rural",par:"Ricaurte"},
+      {id:83,m:2500,v:220000,zone:"Rural",par:"Ricaurte"},
+      {id:84,m:200,v:53000,zone:"Rural",par:"Ricaurte"},
+      {id:85,m:550,v:110000,zone:"Rural",par:"Ricaurte"},
+      {id:86,m:364,v:75000,zone:"Rural",par:"Ricaurte"},
+      {id:87,m:500,v:225000,zone:"Urbano",par:"Ricaurte"},
+      {id:88,m:128,v:130000,zone:"Rural",par:"Ricaurte"},
+      {id:89,m:489,v:122400,zone:"Rural",par:"Ricaurte"},
+      {id:90,m:21100,v:3785000,zone:"Rural",par:"Ricaurte"},
+      {id:91,m:500,v:55000,zone:"Rural",par:"San Joaquin"},
+      {id:92,m:4320,v:530000,zone:"Rural",par:"San Joaquin"},
+      {id:93,m:1000,v:170000,zone:"Rural",par:"San Joaquin"},
+      {id:94,m:647,v:150000,zone:"Urbano",par:"San Joaquin"},
+      {id:95,m:262,v:80000,zone:"Rural",par:"San Joaquin"},
+      {id:96,m:2835,v:550000,zone:"Rural",par:"San Joaquin"},
+      {id:97,m:244.4,v:118000,zone:"Rural",par:"San Joaquin"},
+      {id:98,m:518,v:175000,zone:"Rural",par:"San Joaquin"},
+      {id:99,m:1636,v:458000,zone:"Rural",par:"San Joaquin"},
+      {id:100,m:6115,v:1600000,zone:"Rural",par:"San Joaquin"},
+      {id:101,m:1700,v:150000,zone:"Rural",par:"San Joaquin"},
+      {id:102,m:4000,v:600000,zone:"Rural",par:"San Joaquin"},
+      {id:103,m:450,v:115000,zone:"Urbano",par:"San Joaquin"},
+      {id:104,m:450,v:150000,zone:"Rural",par:"San Joaquin"},
+      {id:105,m:1500,v:150000,zone:"Rural",par:"San Joaquin"},
+      {id:106,m:520,v:140000,zone:"Rural",par:"San Joaquin"},
+      {id:107,m:2835,v:550000,zone:"Rural",par:"San Joaquin"},
+      {id:108,m:3640,v:600000,zone:"Rural",par:"San Joaquin"},
+      {id:109,m:3120,v:585000,zone:"Rural",par:"San Joaquin"},
+      {id:110,m:5000,v:1150000,zone:"Urbano",par:"San Joaquin"},
+      {id:111,m:2540,v:450000,zone:"Rural",par:"San Joaquin"},
+      {id:112,m:3625,v:675000,zone:"Rural",par:"San Joaquin"},
+      {id:113,m:210,v:62000,zone:"Rural",par:"San Joaquin"},
+      {id:114,m:1388,v:222000,zone:"Rural",par:"San Joaquin"},
+      {id:115,m:1420,v:170000,zone:"Rural",par:"San Joaquin"},
+      {id:116,m:426.3,v:115000,zone:"Rural",par:"San Joaquin"},
+      {id:117,m:5000,v:395000,zone:"Rural",par:"San Joaquin"},
+      {id:118,m:5789,v:752570,zone:"Rural",par:"San Joaquin"},
+      {id:119,m:8410,v:1500000,zone:"Rural",par:"San Joaquin"},
+      {id:120,m:518,v:129500,zone:"Urbano",par:"San Joaquin"},
+      {id:121,m:1951,v:117060,zone:"Rural",par:"San Joaquin"},
+      {id:122,m:1233,v:190000,zone:"Rural",par:"San Joaquin"},
+      {id:123,m:20000,v:4600000,zone:"Rural",par:"San Joaquin"},
+      {id:124,m:300,v:80000,zone:"Urbano",par:"San Joaquin"},
+      {id:125,m:3867.6,v:890000,zone:"Rural",par:"San Joaquin"},
+      {id:126,m:1278,v:332000,zone:"Urbano",par:"El Batan"},
+      {id:127,m:646,v:490000,zone:"Urbano",par:"El Batan"},
+      {id:128,m:416,v:155000,zone:"Urbano",par:"El Batan"},
+      {id:129,m:510,v:350000,zone:"Urbano",par:"El Batan"},
+      {id:130,m:426.3,v:440000,zone:"Urbano",par:"El Batan"},
+      {id:131,m:343,v:180000,zone:"Urbano",par:"El Batan"},
+      {id:132,m:400,v:220000,zone:"Urbano",par:"El Batan"},
+      {id:133,m:440,v:220000,zone:"Urbano",par:"El Batan"},
+      {id:134,m:604,v:210000,zone:"Urbano",par:"El Batan"},
+      {id:135,m:841,v:160000,zone:"Urbano",par:"El Batan"},
+      {id:136,m:426.3,v:330000,zone:"Urbano",par:"El Batan"},
+      {id:137,m:2080,v:1500000,zone:"Urbano",par:"El Batan"},
+      {id:138,m:1214,v:170000,zone:"Rural",par:"El Batan"},
+      {id:139,m:416,v:450000,zone:"Urbano",par:"El Batan"},
+      {id:140,m:440,v:380000,zone:"Urbano",par:"El Batan"},
+      {id:141,m:1500,v:675000,zone:"Urbano",par:"El Batan"},
+      {id:142,m:244.4,v:230000,zone:"Urbano",par:"El Batan"},
+      {id:143,m:4320,v:2600000,zone:"Urbano",par:"El Batan"},
+      {id:144,m:841,v:250000,zone:"Urbano",par:"El Batan"},
+      {id:145,m:1000,v:600000,zone:"Urbano",par:"El Batan"},
+      {id:146,m:300,v:60000,zone:"Rural",par:"Turi"},
+      {id:147,m:2100,v:280000,zone:"Rural",par:"Turi"},
+      {id:148,m:300,v:50000,zone:"Rural",par:"Turi"},
+      {id:149,m:1000,v:85000,zone:"Rural",par:"Turi"},
+      {id:150,m:1000,v:90000,zone:"Rural",par:"Turi"},
+      {id:151,m:2630,v:390000,zone:"Rural",par:"Turi"},
+      {id:152,m:1100,v:80000,zone:"Rural",par:"Turi"},
+      {id:153,m:3100,v:450000,zone:"Urbano",par:"Turi"},
+      {id:154,m:450,v:80000,zone:"Rural",par:"Turi"},
+      {id:155,m:1000,v:85000,zone:"Rural",par:"Turi"},
+      {id:156,m:400,v:55000,zone:"Rural",par:"Turi"},
+      {id:157,m:535,v:58000,zone:"Rural",par:"Turi"},
+      {id:158,m:16667,v:1150000,zone:"Rural",par:"Turi"},
+      {id:159,m:768,v:95000,zone:"Rural",par:"Turi"},
+      {id:160,m:647,v:75000,zone:"Rural",par:"Turi"},
+      {id:161,m:364,v:60000,zone:"Urbano",par:"Turi"},
+      {id:162,m:320,v:50000,zone:"Rural",par:"Turi"},
+      {id:163,m:1420,v:170000,zone:"Urbano",par:"Turi"},
+      {id:164,m:250,v:35000,zone:"Rural",par:"Turi"},
+      {id:165,m:500,v:60000,zone:"Rural",par:"Turi"},
+      {id:166,m:1000,v:32000,zone:"Rural",par:"Santa Isabel"},
+      {id:167,m:3000,v:65000,zone:"Rural",par:"Santa Isabel"},
+      {id:168,m:1000,v:35000,zone:"Rural",par:"Santa Isabel"},
+      {id:169,m:500,v:27000,zone:"Rural",par:"Santa Isabel"},
+      {id:170,m:2338,v:55000,zone:"Rural",par:"Santa Isabel"},
+      {id:171,m:1000,v:45000,zone:"Rural",par:"Santa Isabel"},
+      {id:172,m:1000,v:30000,zone:"Rural",par:"Santa Isabel"},
+      {id:173,m:1436,v:45000,zone:"Rural",par:"Santa Isabel"},
+      {id:174,m:1000,v:29000,zone:"Rural",par:"Santa Isabel"},
+      {id:175,m:500,v:35000,zone:"Rural",par:"Santa Isabel"},
+      {id:176,m:2500,v:65000,zone:"Rural",par:"Santa Isabel"},
+      {id:177,m:1400,v:40000,zone:"Rural",par:"Santa Isabel"},
+      {id:178,m:500,v:23000,zone:"Rural",par:"Santa Isabel"},
+      {id:179,m:250,v:18000,zone:"Rural",par:"Santa Isabel"},
+      {id:180,m:1000,v:35000,zone:"Rural",par:"Santa Isabel"},
+      {id:181,m:500,v:28000,zone:"Rural",par:"Santa Isabel"},
+      {id:182,m:2000,v:45000,zone:"Rural",par:"Santa Isabel"},
+      {id:183,m:2400,v:50000,zone:"Rural",par:"Santa Isabel"},
+      {id:184,m:250,v:16000,zone:"Rural",par:"Santa Isabel"},
+      {id:185,m:2500,v:65000,zone:"Rural",par:"Santa Isabel"},
+      {id:186,m:1000,v:38000,zone:"Rural",par:"Santa Isabel"},
+      {id:187,m:300,v:18000,zone:"Rural",par:"Santa Isabel"},
+      {id:188,m:2000,v:55000,zone:"Rural",par:"Santa Isabel"},
+      {id:189,m:1500,v:45000,zone:"Rural",par:"Santa Isabel"},
+      {id:190,m:250,v:25000,zone:"Rural",par:"Santa Isabel"},
+      {id:191,m:2500,v:45000,zone:"Rural",par:"Santa Isabel"},
+      {id:192,m:15000,v:350000,zone:"Rural",par:"Santa Isabel"},
+      {id:193,m:10000,v:220000,zone:"Rural",par:"Santa Isabel"},
+      {id:194,m:15000,v:450000,zone:"Rural",par:"Santa Isabel"},
+      {id:195,m:753.4,v:24517,zone:"Rural",par:"Santa Isabel"}
+    ];
+
+    let mode = "excel"; // "excel" | "manual"
+    let activeT0 = null;
+    let activeT1 = null;
+
+    function fmt(n, dec = 2) {
+      return Number(n).toLocaleString("es-EC", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function fmtCompact(n) {
+      const abs = Math.abs(n);
+      if (abs >= 1e9) return (n / 1e9).toFixed(2) + "B";
+      if (abs >= 1e6) return (n / 1e6).toFixed(2) + "M";
+      if (abs >= 1e3) return (n / 1e3).toFixed(1) + "k";
+      return n.toFixed(1);
+    }
+
+    function computeOptimal(rows) {
+      const n = rows.length;
+      if (n < 2) return null;
+      const xm = rows.reduce((s, r) => s + r.m, 0) / n;
+      const ym = rows.reduce((s, r) => s + r.v, 0) / n;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (const r of rows) {
+        const dx = r.m - xm;
+        const dy = r.v - ym;
+        sxx += dx * dx;
+        syy += dy * dy;
+        sxy += dx * dy;
+      }
+      const optT1 = sxx !== 0 ? sxy / sxx : 0;
+      const optT0 = ym - optT1 * xm;
+      const r = (sxx > 0 && syy > 0) ? sxy / Math.sqrt(sxx * syy) : 0;
+      const covSample = n > 1 ? sxy / (n - 1) : 0;
+      const covPop = sxy / n;
+      return { n, xm, ym, optT0, optT1, r, covSample, covPop };
+    }
+
+    function evaluateModel(rows, optInfo, t0, t1) {
+      const n = rows.length;
+      const ym = optInfo.ym;
+      let sse = 0, ssr = 0, sst = 0;
+      const points = [];
+      for (const r of rows) {
+        const yhat = t0 + t1 * r.m;
+        const res = r.v - yhat;
+        const err = yhat - r.v;
+        sse += err * err;
+        ssr += Math.pow(yhat - ym, 2);
+        sst += Math.pow(r.v - ym, 2);
+        points.push({ ...r, yhat, res });
+      }
+      const mse = sse / n;
+      const rmse = Math.sqrt(mse);
+      const jCost = sse / (2 * n);
+      const r2 = sst !== 0 ? 1 - (sse / sst) : 0;
+      return { n, t0, t1, mse, rmse, jCost, r: optInfo.r, r2, rows, optInfo, points };
+    }
+
+    function costJ(rows, t0, t1) {
+      let sum = 0;
+      for (const r of rows) {
+        const diff = (t0 + t1 * r.m) - r.v;
+        sum += diff * diff;
+      }
+      return sum / (2 * rows.length);
+    }
+
+    function configureSliderBounds(optInfo) {
+      const r0 = document.getElementById("rangeT0");
+      const r1 = document.getElementById("rangeT1");
+      const min0 = Math.round(Math.min(-300000, optInfo.optT0 - 450000));
+      const max0 = Math.round(Math.max(500000, optInfo.optT0 + 450000));
+      r0.min = min0;
+      r0.max = max0;
+
+      const min1 = Math.floor(Math.min(-50, optInfo.optT1 - 120));
+      const max1 = Math.ceil(Math.max(150, optInfo.optT1 + 120));
+      r1.min = min1;
+      r1.max = max1;
+    }
+
+    function syncThetaInputs(t0, t1) {
+      document.getElementById("rangeT0").value = t0;
+      document.getElementById("numT0").value = Number(t0.toFixed(2));
+      document.getElementById("rangeT1").value = t1;
+      document.getElementById("numT1").value = Number(t1.toFixed(2));
+    }
+
+    function drawScatter(model) {
+      const el = document.getElementById("scatterContainer");
+      const W = 480, H = 285, padL = 58, padR = 18, padT = 18, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const maxX = Math.max(...model.rows.map(r => r.m)) * 1.05;
+      const rawMaxY = Math.max(...model.rows.map(r => r.v), model.t0 + model.t1 * maxX);
+      const rawMinY = Math.min(0, ...model.rows.map(r => r.v), model.t0);
+      const maxY = rawMaxY + (rawMaxY - rawMinY) * 0.05;
+      const minY = rawMinY - (rawMaxY - rawMinY) * 0.03;
+
+      const sx = x => padL + (x / (maxX || 1)) * plotW;
+      const sy = y => H - padB - ((y - minY) / (maxY - minY || 1)) * plotH;
+
+      let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+      for (let i = 0; i <= 4; i++) {
+        const yVal = minY + ((maxY - minY) * i) / 4;
+        const py = sy(yVal);
+        svg += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`;
+        svg += `<text x="${padL - 6}" y="${py + 3}" text-anchor="end" font-size="9.5" fill="#64748b">$${fmtCompact(yVal)}</text>`;
+      }
+      svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.3"/>`;
+      svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.3"/>`;
+
+      for (const r of model.rows) {
+        svg += `<circle cx="${sx(r.m)}" cy="${sy(r.v)}" r="3.4" fill="rgba(37, 99, 235, 0.72)">
+                  <title>${r.par} (ID ${r.id}) | Metraje: ${fmt(r.m, 1)} m² | Valor: $${fmt(r.v, 0)}</title>
+                </circle>`;
+      }
+
+      const x1 = 0, y1 = model.t0;
+      const x2 = maxX * 0.96, y2 = model.t0 + model.t1 * x2;
+      svg += `<line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}" stroke="#e11d48" stroke-width="2.5"/>`;
+
+      for (let i = 0; i <= 4; i++) {
+        const xVal = (maxX * i) / 4;
+        svg += `<text x="${sx(xVal)}" y="${H - padB + 15}" text-anchor="middle" font-size="9.5" fill="#64748b">${fmtCompact(xVal)}</text>`;
+      }
+      svg += `<text x="${W / 2 + 15}" y="${H - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Metraje x (m²)</text>`;
+      svg += `</svg>`;
+      el.innerHTML = svg;
+
+      const dirText = model.r >= 0 ? "directa (positiva)" : "inversa (negativa)";
+      document.getElementById("scatterAnalysis").textContent =
+        `Asociación ${dirText} con r = ${model.r.toFixed(4)} y R² = ${(model.r2 * 100).toFixed(2)}%. La recta roja muestra cómo el valor tiende a variar con el metraje, con dispersión alrededor de la tendencia por diferencias de ubicación y terrenos atípicos.`;
+    }
+
+    function drawResiduals(model) {
+      const el = document.getElementById("residualsContainer");
+      const W = 480, H = 285, padL = 60, padR = 18, padT = 18, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const maxX = Math.max(...model.points.map(p => p.m)) * 1.05;
+      const maxAbsRes = Math.max(...model.points.map(p => Math.abs(p.res)), 10000) * 1.1;
+
+      const sx = x => padL + (x / (maxX || 1)) * plotW;
+      const sy = e => padT + plotH / 2 - (e / maxAbsRes) * (plotH / 2 - 4);
+      const zeroY = sy(0);
+
+      let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+      svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.3"/>`;
+      svg += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#475569" stroke-dasharray="4,3" stroke-width="1.4"/>`;
+
+      for (const p of model.points) {
+        const px = sx(p.m);
+        const py = sy(p.res);
+        const color = p.res >= 0 ? "#0d9488" : "#e11d48";
+        svg += `<line x1="${px}" y1="${zeroY}" x2="${px}" y2="${py}" stroke="${color}" stroke-width="1.1" opacity="0.55"/>`;
+        svg += `<circle cx="${px}" cy="${py}" r="3.2" fill="${color}">
+                  <title>${p.par} (ID ${p.id}) | Residuo eᵢ: $${fmt(p.res, 0)} (Real: $${fmt(p.v, 0)} vs Pred: $${fmt(p.yhat, 0)})</title>
+                </circle>`;
+      }
+
+      svg += `<text x="${padL - 6}" y="${padT + 10}" text-anchor="end" font-size="9.5" fill="#64748b">+$${fmtCompact(maxAbsRes)}</text>`;
+      svg += `<text x="${padL - 6}" y="${zeroY + 3}" text-anchor="end" font-size="9.5" font-weight="700" fill="#334155">$0</text>`;
+      svg += `<text x="${padL - 6}" y="${H - padB - 2}" text-anchor="end" font-size="9.5" fill="#64748b">-$${fmtCompact(maxAbsRes)}</text>`;
+
+      for (let i = 0; i <= 4; i++) {
+        const xVal = (maxX * i) / 4;
+        svg += `<text x="${sx(xVal)}" y="${H - padB + 15}" text-anchor="middle" font-size="9.5" fill="#64748b">${fmtCompact(xVal)}</text>`;
+      }
+      svg += `<text x="${W / 2 + 15}" y="${H - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Metraje x (m²) · Línea punteada = Error 0</text>`;
+      svg += `</svg>`;
+      el.innerHTML = svg;
+
+      const capText = model.r2 >= 0.5
+        ? `Capacidad predictiva moderada-alta (R² = ${(model.r2 * 100).toFixed(2)}%): los residuos se concentran más cerca de cero con menor error promedio (RMSE = $${fmt(model.rmse, 0)}).`
+        : `Capacidad predictiva limitada solo con metraje (R² = ${(model.r2 * 100).toFixed(2)}%, RMSE = $${fmt(model.rmse, 0)}): se observan residuos amplios en terrenos de alto valor o gran extensión, sugiriendo que la ubicación y servicios influyen fuertemente.`;
+      document.getElementById("residualsAnalysis").textContent = capText;
+    }
+
+    function drawCostCurve(containerId, model, paramType) {
+      const el = document.getElementById(containerId);
+      const W = 480, H = 285, padL = 58, padR = 18, padT = 18, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const curVal = paramType === "t0" ? model.t0 : model.t1;
+      const optVal = paramType === "t0" ? model.optInfo.optT0 : model.optInfo.optT1;
+      const center = (curVal + optVal) / 2;
+      const span = Math.max(Math.abs(curVal - optVal) * 0.9, Math.abs(optVal) * 0.85, paramType === "t0" ? 90000 : 50);
+      const minP = center - span;
+      const maxP = center + span;
+
+      const pts = [];
+      const steps = 50;
+      for (let i = 0; i <= steps; i++) {
+        const val = minP + ((maxP - minP) * i) / steps;
+        const jVal = paramType === "t0"
+          ? costJ(model.rows, val, model.t1)
+          : costJ(model.rows, model.t0, val);
+        pts.push({ p: val, j: jVal });
+      }
+
+      const curJ = costJ(model.rows, model.t0, model.t1);
+      const optJVal = paramType === "t0"
+        ? costJ(model.rows, optVal, model.t1)
+        : costJ(model.rows, model.t0, optVal);
+      const minJ = Math.min(...pts.map(d => d.j), curJ, optJVal);
+      const maxJ = Math.max(...pts.map(d => d.j), curJ, optJVal);
+
+      const sx = p => padL + ((p - minP) / (maxP - minP || 1)) * plotW;
+      const sy = j => H - padB - ((j - minJ) / (maxJ - minJ || 1)) * (plotH * 0.86) - 8;
+
+      const polyline = pts.map(d => `${sx(d.p)},${sy(d.j)}`).join(" ");
+      const curX = sx(curVal);
+      const curY = sy(curJ);
+      const optX = sx(optVal);
+      const optY = sy(optJVal);
+      const strokeColor = paramType === "t0" ? "#0d9488" : "#d97706";
+
+      let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}">`;
+      svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.3"/>`;
+      svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.3"/>`;
+      svg += `<polyline points="${polyline}" fill="none" stroke="${strokeColor}" stroke-width="2.6"/>`;
+      svg += `<line x1="${curX}" y1="${curY}" x2="${curX}" y2="${H - padB}" stroke="#64748b" stroke-dasharray="4,3" stroke-width="1.2"/>`;
+
+      if (optVal >= minP && optVal <= maxP) {
+        svg += `<circle cx="${optX}" cy="${optY}" r="4.8" fill="#059669" stroke="#fff" stroke-width="1.5">
+                  <title>Óptimo: ${paramType === "t0" ? "θ₀" : "θ₁"} = ${fmt(optVal, 2)} | J = ${fmtCompact(optJVal)}</title>
+                </circle>`;
+      }
+
+      svg += `<circle cx="${curX}" cy="${curY}" r="5.2" fill="#e11d48" stroke="#fff" stroke-width="1.5">
+                <title>Actual: ${paramType === "t0" ? "θ₀" : "θ₁"} = ${fmt(curVal, 2)} | J = ${fmtCompact(curJ)}</title>
+              </circle>`;
+
+      svg += `<text x="${padL - 6}" y="${padT + 8}" text-anchor="end" font-size="9.5" fill="#64748b">${fmtCompact(maxJ)}</text>`;
+      svg += `<text x="${padL - 6}" y="${curY + 3}" text-anchor="end" font-size="9.5" font-weight="700" fill="#e11d48">${fmtCompact(curJ)}</text>`;
+
+      svg += `<text x="${padL}" y="${H - padB + 15}" font-size="9.5" fill="#64748b">${fmtCompact(minP)}</text>`;
+      svg += `<text x="${curX}" y="${H - padB + 15}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${fmtCompact(curVal)}</text>`;
+      svg += `<text x="${W - padR}" y="${H - padB + 15}" text-anchor="end" font-size="9.5" fill="#64748b">${fmtCompact(maxP)}</text>`;
+
+      const axisTitle = paramType === "t0" ? "Parámetro θ₀ ($)" : "Parámetro θ₁ ($/m²)";
+      svg += `<text x="${W / 2 + 15}" y="${H - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">${axisTitle}</text>`;
+      svg += `</svg>`;
+      el.innerHTML = svg;
+
+      if (paramType === "t0") {
+        document.getElementById("cost0Caption").textContent =
+          `Actual θ₀ = $${fmt(curVal, 2)} (J = ${fmtCompact(curJ)}) · Punto verde: θ₀ óptimo = $${fmt(optVal, 2)} minimiza el error.`;
+      } else {
+        document.getElementById("cost1Caption").textContent =
+          `Actual θ₁ = $${fmt(curVal, 2)}/m² (J = ${fmtCompact(curJ)}) · Punto verde: θ₁ óptimo = $${fmt(optVal, 2)}/m² minimiza el error.`;
+      }
+    }
+
+    function renderParroquiaComparison() {
+      const parroquias = ["San Joaquin", "Tarqui", "Ricaurte", "El Valle", "Santa Isabel", "El Batan", "Turi"];
+      const list = parroquias.map(p => {
+        const sub = DATA.filter(d => d.par === p);
+        const opt = computeOptimal(sub);
+        return { name: p, model: evaluateModel(sub, opt, opt.optT0, opt.optT1) };
+      }).sort((a, b) => a.model.mse - b.model.mse);
+
+      const bestError = list[0];
+      const bestR2 = [...list].sort((a, b) => b.model.r2 - a.model.r2)[0];
+
+      document.getElementById("bestParroquiaTitle").textContent =
+        `${bestError.name} (RMSE = $${fmt(bestError.model.rmse, 2)})`;
+
+      document.getElementById("bestParroquiaDesc").innerHTML =
+        `Entre todas las parroquias analizadas, <strong>${bestError.name}</strong> presenta el <strong>error medio cuadrático más bajo</strong> (MSE = <strong>${fmtCompact(bestError.model.mse)}</strong>, RMSE = <strong>$${fmt(bestError.model.rmse, 2)}</strong>), lo que indica menor magnitud promedio en las desviaciones respecto a la recta de regresión.`;
+
+      document.getElementById("bestR2Desc").innerHTML =
+        `Mayor bondad de ajuste lineal: <strong>${bestR2.name}</strong> alcanza <strong>R² = ${(bestR2.model.r2 * 100).toFixed(2)}%</strong> (r = <strong>${bestR2.model.r.toFixed(4)}</strong>).`;
+
+      const tbody = document.getElementById("parroquiasTableBody");
+      tbody.innerHTML = list.map((item, idx) => {
+        const g = item.model;
+        const sign = g.t1 >= 0 ? "+" : "−";
+        const isBest = idx === 0;
+        return `<tr class="${isBest ? "best-row" : ""}" onclick="selectParroquia('${item.name}')">
+          <td>${item.name}${isBest ? '<span class="tag-min">Menor Error</span>' : ""}</td>
+          <td>${g.n}</td>
+          <td>ŷ = ${fmt(g.t0, 1)} ${sign} ${fmt(Math.abs(g.t1), 2)}x</td>
+          <td>${fmtCompact(g.mse)}</td>
+          <td>$${fmt(g.rmse, 2)}</td>
+          <td>${g.r.toFixed(4)}</td>
+          <td>${(g.r2 * 100).toFixed(2)}%</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function updateConclusions(model, optInfo) {
+      const sign = model.t1 >= 0 ? "+" : "−";
+      const covDir = optInfo.covSample >= 0 ? "positiva" : "negativa";
+      const ul = document.getElementById("conclusionsGrid");
+      ul.innerHTML = `
+        <li>
+          <strong>1. Covarianza y Correlación</strong>
+          La covarianza muestral es ${covDir} (${fmtCompact(optInfo.covSample)}) y r = ${model.r.toFixed(4)}, confirmando la dirección de la asociación lineal entre metraje y valor para la muestra activa (n = ${model.n}).
+        </li>
+        <li>
+          <strong>2. Ecuación y Ajuste del Modelo</strong>
+          La recta ŷ = ${fmt(model.t0, 2)} ${sign} ${fmt(Math.abs(model.t1), 2)}x explica R² = ${(model.r2 * 100).toFixed(2)}% de la variación del valor económico.
+        </li>
+        <li>
+          <strong>3. Error y Función de Costo</strong>
+          El EMC es ${fmtCompact(model.mse)} (RMSE = $${fmt(model.rmse, 2)}) y la función de costo J(θ) alcanza su mínimo en θ₀ = $${fmt(optInfo.optT0, 2)} y θ₁ = $${fmt(optInfo.optT1, 2)}/m².
+        </li>
+        <li>
+          <strong>4. Residuos y Predicción</strong>
+          Los residuos evidencian que el metraje por sí solo no captura toda la variabilidad de precios entre sectores urbanos y rurales, por lo que conviene complementar con ubicación.
+        </li>
+      `;
+    }
+
+    function selectParroquia(par) {
+      const sel = document.getElementById("parroquiaFilter");
+      sel.value = (sel.value === par) ? "TODAS" : par;
+      mode = "excel";
+      updateAll(true);
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("btnModeExcel").classList.toggle("active", mode === "excel");
+      document.getElementById("btnModeManual").classList.toggle("active", mode === "manual");
+      document.getElementById("thetaModeHint").textContent = mode === "excel"
+        ? "Modo Excel: θ₀ y θ₁ toman el ajuste óptimo de mínimos cuadrados para los datos filtrados."
+        : "Modo Manual: conservas los datos reales del Excel y controlas libremente θ₀ y θ₁.";
+      updateAll(false);
+    }
+
+    function updateAll(recomputeOptimalParams = true) {
+      const par = document.getElementById("parroquiaFilter").value;
+      const zone = document.getElementById("zonaFilter").value;
+      const xSim = parseFloat(document.getElementById("simMetraje").value) || 0;
+
+      const filtered = DATA.filter(d => {
+        if (par !== "TODAS" && d.par !== par) return false;
+        if (zone !== "TODAS" && d.zone !== zone) return false;
+        return true;
+      });
+
+      document.getElementById("pillCount").textContent = `Muestra activa: ${filtered.length} terrenos`;
+
+      const optInfo = computeOptimal(filtered);
+      if (!optInfo) return;
+
+      configureSliderBounds(optInfo);
+      document.getElementById("optT0Label").textContent = `Óptimo Excel: $${fmt(optInfo.optT0, 2)}`;
+      document.getElementById("optT1Label").textContent = `Óptimo Excel: $${fmt(optInfo.optT1, 2)}/m²`;
+
+      if (recomputeOptimalParams || mode === "excel" || activeT0 === null || activeT1 === null) {
+        activeT0 = optInfo.optT0;
+        activeT1 = optInfo.optT1;
+      }
+
+      syncThetaInputs(activeT0, activeT1);
+      const model = evaluateModel(filtered, optInfo, activeT0, activeT1);
+
+      const sign = model.t1 >= 0 ? "+" : "−";
+      document.getElementById("kpiEcuacion").textContent =
+        `ŷ = ${fmt(model.t0, 2)} ${sign} ${fmt(Math.abs(model.t1), 2)}x`;
+      document.getElementById("kpiThetas").textContent =
+        `θ₀: $${fmt(model.t0, 2)} | θ₁: $${fmt(model.t1, 2)} $/m²`;
+
+      const yPred = model.t0 + model.t1 * xSim;
+      document.getElementById("simResultado").textContent = `$${fmt(yPred, 2)}`;
+
+      document.getElementById("kpiMSE").textContent = fmtCompact(model.mse);
+      document.getElementById("kpiRMSE").textContent =
+        `RMSE: $${fmt(model.rmse, 2)} | Costo J(θ): ${fmtCompact(model.jCost)}`;
+
+      document.getElementById("kpiCov").textContent = fmtCompact(optInfo.covSample);
+      document.getElementById("kpiCovPob").textContent = `Poblacional: ${fmtCompact(optInfo.covPop)}`;
+
+      document.getElementById("kpiPearson").textContent = model.r.toFixed(4);
+      const absR = Math.abs(model.r);
+      let fuerza = "Asociación lineal débil";
+      if (absR >= 0.75) fuerza = "Asociación lineal fuerte";
+      else if (absR >= 0.45) fuerza = "Asociación lineal moderada";
+      else if (absR >= 0.25) fuerza = "Asociación lineal moderada-baja";
+      const dir = model.r >= 0 ? "positiva" : "negativa";
+      document.getElementById("kpiPearsonText").textContent = `${fuerza} ${dir}`;
+
+      document.getElementById("kpiR2").textContent = `${(model.r2 * 100).toFixed(2)}%`;
+      document.getElementById("kpiR2Text").textContent =
+        `R² = ${model.r2.toFixed(4)} del valor explicado por metraje`;
+
+      const covSignWord = optInfo.covSample >= 0 ? "positiva" : "negativa";
+      document.getElementById("interpCovPearson").innerHTML = `
+        <strong>Interpretación de Covarianza y Correlación de Pearson</strong>
+        <span>La covarianza muestral es ${covSignWord} (${fmtCompact(optInfo.covSample)}) y r = ${model.r.toFixed(4)} (${fuerza.toLowerCase()} ${dir}), lo que indica que al incrementarse el metraje la tendencia del valor acompaña en sentido ${dir}.</span>
+      `;
+
+      document.getElementById("interpMSE").innerHTML = `
+        <strong>Interpretación del Error Medio Cuadrático (EMC / MSE)</strong>
+        <span>El EMC es ${fmtCompact(model.mse)} ($²) y la raíz del error cuadrático medio es RMSE = $${fmt(model.rmse, 2)} (costo J(θ) = ${fmtCompact(model.jCost)}). Al ajustar θ₀ y θ₁ lejos del óptimo del Excel, el costo J(θ) aumenta.</span>
+      `;
+
+      drawScatter(model);
+      drawResiduals(model);
+      drawCostCurve("cost0Container", model, "t0");
+      drawCostCurve("cost1Container", model, "t1");
+      updateConclusions(model, optInfo);
+    }
+
+    function onManualThetaChange(newT0, newT1) {
+      if (!Number.isFinite(newT0) || !Number.isFinite(newT1)) return;
+      mode = "manual";
+      document.getElementById("btnModeExcel").classList.remove("active");
+      document.getElementById("btnModeManual").classList.add("active");
+      document.getElementById("thetaModeHint").textContent =
+        "Modo Manual activo: los datos del Excel se mantienen intactos y estás evaluando θ₀ y θ₁ personalizados.";
+      activeT0 = newT0;
+      activeT1 = newT1;
+      updateAll(false);
+    }
+
+    document.getElementById("parroquiaFilter").addEventListener("change", () => updateAll(true));
+    document.getElementById("zonaFilter").addEventListener("change", () => updateAll(true));
+    document.getElementById("simMetraje").addEventListener("input", () => updateAll(false));
+
+    document.getElementById("btnModeExcel").addEventListener("click", () => setMode("excel"));
+    document.getElementById("btnModeManual").addEventListener("click", () => setMode("manual"));
+    document.getElementById("btnResetOpt").addEventListener("click", () => {
+      mode = "excel";
+      document.getElementById("btnModeExcel").classList.add("active");
+      document.getElementById("btnModeManual").classList.remove("active");
+      updateAll(true);
+    });
+
+    document.getElementById("rangeT0").addEventListener("input", e => {
+      onManualThetaChange(parseFloat(e.target.value), activeT1);
+    });
+    document.getElementById("numT0").addEventListener("input", e => {
+      onManualThetaChange(parseFloat(e.target.value), activeT1);
+    });
+    document.getElementById("rangeT1").addEventListener("input", e => {
+      onManualThetaChange(activeT0, parseFloat(e.target.value));
+    });
+    document.getElementById("numT1").addEventListener("input", e => {
+      onManualThetaChange(activeT0, parseFloat(e.target.value));
+    });
+
+    renderParroquiaComparison();
+    updateAll(true);
+  </script>
+</body>
+</html>
+
