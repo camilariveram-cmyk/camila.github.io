@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Estadístico de Terrenos - Cuenca y Alrededores</title>
+  <style>
+        :root {
+      --bg-pastel-1: #dbeafe; /* azul cielo pastel */
+      --bg-pastel-2: #ede9fe; /* lavanda pastel */
+      --bg-pastel-3: #d1fae5; /* menta pastel */
+      --surface: #fdf7ff;      /* lila/marfil pastel suave para tarjetas */
+      --surface-alt: #f3e8ff;
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --accent: #0d9488;
+      --accent-soft: #ccfbf1;
+      --warning: #d97706;
+      --rose: #e11d48;
+      --emerald: #059669;
+      --indigo: #6366f1;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --shadow: 0 10px 26px rgba(30, 58, 138, 0.09);
+      --shadow-hover: 0 14px 32px rgba(30, 58, 138, 0.15);
+      --radius: 16px;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #bfdbfe 0%, #ddd6fe 50%, #a7f3d0 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popVal {
+      0% { transform: scale(0.96); opacity: 0.65; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-anim {
+      animation: popVal 0.28s ease;
+    }
+
+    .dashboard {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeUp 0.4s ease;
+    }
+
+    /* ENCABEZADO */
+    .topbar {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0d9488 100%);
+      color: #fff;
+      padding: 22px 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .topbar h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-home {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-home:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .badge-total {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      backdrop-filter: blur(6px);
+    }
+
+    /* BARRA DE FILTROS GENERALES */
+    .controls-bar {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      align-items: end;
+      backdrop-filter: blur(8px);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    select, button.btn-reset {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    select:hover {
+      border-color: #93c5fd;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    button.btn-reset {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+
+    button.btn-reset:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+    }
+
+    button.btn-reset:active {
+      transform: translateY(0);
+    }
+
+    /* TARJETAS KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--primary-light);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .kpi-card.teal { border-top-color: var(--accent); }
+    .kpi-card.amber { border-top-color: var(--warning); }
+    .kpi-card.indigo { border-top-color: var(--indigo); }
+    .kpi-card.rose { border-top-color: var(--rose); }
+    .kpi-card.emerald { border-top-color: var(--emerald); }
+
+    .kpi-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.52rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* SECCIÓN MAPA + PARROQUIAS EXTERNAS */
+    .map-section {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .map-section { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.22s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .controls-bar { background: #fff7ed; }
+    .kpi-card:nth-child(1) { background: #ffe4e6; }
+    .kpi-card:nth-child(2) { background: #d1fae5; }
+    .kpi-card:nth-child(3) { background: #dbeafe; }
+    .kpi-card:nth-child(4) { background: #fef3c7; }
+    .kpi-card:nth-child(5) { background: #ede9fe; }
+    .kpi-card:nth-child(6) { background: #e0f2fe; }
+    .charts-grid .card:nth-child(1) { background: #eff6ff; }
+    .charts-grid .card:nth-child(2) { background: #fdf2f8; }
+    .charts-grid .card:nth-child(3) { background: #f0fdfa; }
+
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      font-size: 1.08rem;
+      color: var(--primary);
+    }
+
+    .card-header span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* CONTENEDOR DEL MAPA CON MARCADORES */
+    .map-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #e0f2fe;
+    }
+
+    .map-wrapper img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(30, 58, 138, 0.92);
+      color: #fff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .pin:hover, .pin.active {
+      background: #0d9488;
+      transform: translate(-50%, -50%) scale(1.14);
+      box-shadow: 0 0 0 5px rgba(13, 148, 136, 0.25), 0 6px 16px rgba(0, 0, 0, 0.25);
+      z-index: 5;
+    }
+
+    /* PANEL LATERAL DE PARROQUIAS FUERA DEL MAPA Y RESUMEN */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .extra-box {
+      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .extra-box h3 {
+      font-size: 0.92rem;
+      color: #0f766e;
+      margin-bottom: 6px;
+    }
+
+    .extra-box p {
+      font-size: 0.82rem;
+      color: #115e59;
+      margin-bottom: 10px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary-light);
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2);
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+
+    .mini-table th, .mini-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .mini-table th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .mini-table tbody tr {
+      transition: background 0.15s ease;
+    }
+
+    .mini-table tbody tr:hover {
+      background: #eff6ff;
+      cursor: pointer;
+    }
+
+    .mini-table tbody tr.selected-row {
+      background: #ccfbf1;
+      font-weight: 600;
+    }
+
+    /* GRÁFICOS ESTADÍSTICOS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 1120px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-box {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg.chart-svg {
+      width: 100%;
+      height: 290px;
+      display: block;
+    }
+
+    svg.chart-svg rect,
+    svg.chart-svg circle {
+      transition: opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    svg.chart-svg rect:hover,
+    svg.chart-svg circle:hover {
+      filter: brightness(0.9);
+      cursor: pointer;
+    }
+
+    .legend-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- CABECERA -->
+    <header class="topbar">
+      <div>
+        <h1>Dashboard Estadístico de Terrenos · Cuenca y Alrededores</h1>
+        <p>Rango, Varianza, CV, Curtosis, Desviación Estándar, Asimetría de Pearson, Histograma, Boxplot y Polígono de Frecuencia</p>
+      </div>
+      <div class="topbar-right">
+        <a href="index.html" class="btn-home">← Inicio</a>
+        <div class="badge-total" id="badgeRegistros">Mostrando: 195 terrenos</div>
+      </div>
+    </header>
+
+    <!-- CONTROLES / FILTROS -->
+    <section class="controls-bar">
+      <div class="control-group">
+        <label for="varSelect">Variable Numérica a Analizar</label>
+        <select id="varSelect">
+          <option value="vm2" selected>Valor por m² ($/m²)</option>
+          <option value="m">Metraje (m²)</option>
+          <option value="v">Valor Total ($)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="parroquiaSelect">Parroquia / Sector</label>
+        <select id="parroquiaSelect">
+          <option value="TODAS">Todas las parroquias (195)</option>
+          <option value="San Joaquin">San Joaquín (35)</option>
+          <option value="Tarqui">Tarqui (30)</option>
+          <option value="Ricaurte">Ricaurte (30)</option>
+          <option value="El Valle">El Valle (30)</option>
+          <option value="Turi">Turi (20)</option>
+          <option value="El Batan">El Batán - Zona Urbana Cuenca (20)</option>
+          <option value="Santa Isabel">Santa Isabel - Cantón Vecino (30)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="zonaSelect">Clasificación Territorial</label>
+        <select id="zonaSelect">
+          <option value="TODAS">Rural y Urbano</option>
+          <option value="Rural">Solo Rural (163)</option>
+          <option value="Urbano">Solo Urbano (32)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="serviciosSelect">Servicios Básicos</label>
+        <select id="serviciosSelect">
+          <option value="TODOS">Todos</option>
+          <option value="Si">Con Servicios Básicos (Sí)</option>
+          <option value="No">Sin Servicios Básicos (No)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <button class="btn-reset" id="btnReset">Restablecer Filtros</button>
+      </div>
+    </section>
+
+    <!-- TARJETAS DE ESTADÍSTICOS -->
+    <section class="kpi-grid">
+      <div class="kpi-card rose">
+        <div class="kpi-title">Rango (Máx − Mín)</div>
+        <div class="kpi-value" id="kpiRango">--</div>
+        <div class="kpi-sub" id="kpiMinMax">Mín: -- | Máx: --</div>
+      </div>
+
+      <div class="kpi-card emerald">
+        <div class="kpi-title">Varianza Muestral (s²)</div>
+        <div class="kpi-value" id="kpiVarianza">--</div>
+        <div class="kpi-sub" id="kpiVarDesc">∑(xᵢ − x̄)² / (n − 1)</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Coeficiente de Variación (CV)</div>
+        <div class="kpi-value" id="kpiCV">--</div>
+        <div class="kpi-sub" id="kpiCVDesc">Dispersión relativa (s / x̄ × 100)</div>
+      </div>
+
+      <div class="kpi-card teal">
+        <div class="kpi-title">Curtosis (Exceso Fisher)</div>
+        <div class="kpi-value" id="kpiCurtosis">--</div>
+        <div class="kpi-sub" id="kpiCurtDesc">Concentración respecto a la normal</div>
+      </div>
+
+      <div class="kpi-card amber">
+        <div class="kpi-title">Desviación Estándar (s)</div>
+        <div class="kpi-value" id="kpiStd">--</div>
+        <div class="kpi-sub" id="kpiMediaSub">Media: -- | Mediana: --</div>
+      </div>
+
+      <div class="kpi-card indigo">
+        <div class="kpi-title">Asimetría de Pearson (Ap)</div>
+        <div class="kpi-value" id="kpiPearson">--</div>
+        <div class="kpi-sub" id="kpiPearsonDesc">3(Media − Mediana) / s</div>
+      </div>
+    </section>
+
+    <!-- MAPA DE CUENCA + FILTROS PARA PARROQUIAS FUERA DEL MAPA -->
+    <section class="map-section">
+      <div class="card">
+        <div class="card-header">
+          <h2>Mapa Territorial de Cuenca (Haz clic en una parroquia)</h2>
+          <span>Parroquias etiquetadas en el mapa</span>
+        </div>
+        <div class="map-wrapper">
+          <img src="parroquias cuenca.jpg" alt="Mapa de Parroquias de Cuenca" />
+
+          <button class="pin" data-par="San Joaquin" style="top: 56%; left: 48%;">San Joaquín (35)</button>
+          <button class="pin" data-par="Ricaurte" style="top: 46%; left: 82%;">Ricaurte (30)</button>
+          <button class="pin" data-par="El Valle" style="top: 63%; left: 79%;">El Valle (30)</button>
+          <button class="pin" data-par="Turi" style="top: 65%; left: 70%;">Turi (20)</button>
+          <button class="pin" data-par="Tarqui" style="top: 71%; left: 64%;">Tarqui (30)</button>
+        </div>
+      </div>
+
+      <div class="card side-panel">
+        <div class="card-header">
+          <h2>Sectores Adicionales del Excel</h2>
+          <span>No etiquetados en el mapa</span>
+        </div>
+
+        <div class="extra-box">
+          <h3>Filtros Aparte (Parroquias fuera de etiquetas del mapa)</h3>
+          <p><strong>El Batán</strong> pertenece al área urbana central de Cuenca y <strong>Santa Isabel</strong> es un cantón vecino incluido en el estudio. Selecciónalos aquí para no perder su información:</p>
+          <div class="chip-group">
+            <button class="chip-btn active" data-par="TODAS">Todas (195)</button>
+            <button class="chip-btn" data-par="El Batan">El Batán · Urbano (20)</button>
+            <button class="chip-btn" data-par="Santa Isabel">Santa Isabel · Rural (30)</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 0.92rem; color: var(--primary); margin-bottom: 6px;">Resumen Comparativo por Parroquia</h3>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Parroquia</th>
+                <th>n</th>
+                <th>Rango</th>
+                <th>Varianza</th>
+                <th>CV (%)</th>
+              </tr>
+            </thead>
+            <tbody id="tablaResumenBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRÁFICOS ESTADÍSTICOS (HISTOGRAMA, BOXPLOT, POLÍGONO DE FRECUENCIA) -->
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>Histograma de Frecuencias</h2>
+          <span id="histClasesLabel">Clases (Sturges)</span>
+        </div>
+        <div class="chart-box" id="histogramaContainer"></div>
+        <p class="legend-note">Barras muestran la frecuencia absoluta (fᵢ) por intervalo de clase.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Diagrama de Caja (Boxplot)</h2>
+          <span>Q1, Mediana, Q3 y Atípicos</span>
+        </div>
+        <div class="chart-box" id="boxplotContainer"></div>
+        <p class="legend-note">Comparación de dispersión y valores extremos por parroquia.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Polígono de Frecuencia</h2>
+          <span>Marcas de clase (xᵢ)</span>
+        </div>
+        <div class="chart-box" id="poligonoContainer"></div>
+        <p class="legend-note">Línea poligonal que une los puntos medios de cada intervalo.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // BASE DE DATOS EXTRAÍDA DIRECTAMENTE DE TERRENOSFINAL4.xlsx (195 registros)
+    const DATA = [
+      {id:1,m:3485,v:169000,vm2:48.49,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:2,m:1333,v:95000,vm2:71.27,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:3,m:4243,v:45000,vm2:10.61,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:4,m:1000,v:63900,vm2:63.9,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:5,m:160,v:13500,vm2:84.38,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:6,m:1770,v:80000,vm2:45.2,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:7,m:320,v:19000,vm2:59.38,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:8,m:300,v:34500,vm2:115,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:9,m:4049,v:75000,vm2:18.52,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:10,m:550,v:39500,vm2:71.82,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:11,m:160,v:13500,vm2:84.38,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:12,m:3500,v:60000,vm2:17.14,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:13,m:10000,v:220000,vm2:22,zone:"Rural",sb:"No",par:"Tarqui"},
+      {id:14,m:1321.5,v:70000,vm2:52.97,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:15,m:11000,v:500000,vm2:45.45,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:16,m:1210,v:45000,vm2:37.19,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:17,m:1572,v:70000,vm2:44.53,zone:"Rural",sb:"No",par:"Tarqui"},
+      {id:18,m:13000,v:195000,vm2:15,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:19,m:647.5,v:26000,vm2:40.15,zone:"Rural",sb:"No",par:"Tarqui"},
+      {id:20,m:5300,v:90000,vm2:16.98,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:21,m:250,v:25000,vm2:100,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:22,m:2080,v:96000,vm2:46.15,zone:"Rural",sb:"No",par:"Tarqui"},
+      {id:23,m:500,v:30000,vm2:60,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:24,m:10000,v:220000,vm2:22,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:25,m:2620,v:150000,vm2:57.25,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:26,m:12000,v:210000,vm2:17.5,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:27,m:120000,v:900000,vm2:7.5,zone:"Rural",sb:"No",par:"Tarqui"},
+      {id:28,m:66000,v:480000,vm2:7.27,zone:"Rural",sb:"No",par:"Tarqui"},
+      {id:29,m:40000,v:750000,vm2:18.75,zone:"Rural",sb:"No",par:"Tarqui"},
+      {id:30,m:22086,v:566175,vm2:25.64,zone:"Rural",sb:"Si",par:"Tarqui"},
+      {id:31,m:1000,v:100000,vm2:100,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:32,m:280,v:39000,vm2:139.29,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:33,m:150,v:18000,vm2:120,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:34,m:300,v:35000,vm2:116.67,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:35,m:500,v:60000,vm2:120,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:36,m:1200,v:90000,vm2:75,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:37,m:12000,v:300000,vm2:25,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:38,m:2000,v:100000,vm2:50,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:39,m:400,v:60000,vm2:150,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:40,m:850,v:62000,vm2:72.94,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:41,m:250,v:32000,vm2:128,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:42,m:7680,v:300000,vm2:39.06,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:43,m:1000,v:115000,vm2:115,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:44,m:300,v:27000,vm2:90,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:45,m:2338,v:257000,vm2:109.92,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:46,m:375,v:38000,vm2:101.33,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:47,m:1423,v:75000,vm2:52.71,zone:"Rural",sb:"No",par:"El Valle"},
+      {id:48,m:1400,v:99000,vm2:70.71,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:49,m:2500,v:112000,vm2:44.8,zone:"Rural",sb:"No",par:"El Valle"},
+      {id:50,m:2500,v:130000,vm2:52,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:51,m:16667,v:500000,vm2:30,zone:"Rural",sb:"No",par:"El Valle"},
+      {id:52,m:1600,v:90000,vm2:56.25,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:53,m:1500,v:80000,vm2:53.33,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:54,m:1500,v:68000,vm2:45.33,zone:"Rural",sb:"No",par:"El Valle"},
+      {id:55,m:1800,v:75000,vm2:41.67,zone:"Rural",sb:"No",par:"El Valle"},
+      {id:56,m:1000,v:63000,vm2:63,zone:"Rural",sb:"No",par:"El Valle"},
+      {id:57,m:2000,v:135000,vm2:67.5,zone:"Rural",sb:"No",par:"El Valle"},
+      {id:58,m:2755,v:110000,vm2:39.93,zone:"Rural",sb:"No",par:"El Valle"},
+      {id:59,m:2000,v:220000,vm2:110,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:60,m:4000,v:671160,vm2:167.79,zone:"Rural",sb:"Si",par:"El Valle"},
+      {id:61,m:226,v:45000,vm2:199.12,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:62,m:1100,v:140000,vm2:127.27,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:63,m:220,v:66000,vm2:300,zone:"Urbano",sb:"Si",par:"Ricaurte"},
+      {id:64,m:1320,v:225000,vm2:170.45,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:65,m:416,v:125000,vm2:300.48,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:66,m:200,v:47000,vm2:235,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:67,m:364,v:91000,vm2:250,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:68,m:343,v:90000,vm2:262.39,zone:"Urbano",sb:"Si",par:"Ricaurte"},
+      {id:69,m:841,v:142000,vm2:168.85,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:70,m:762,v:120000,vm2:157.48,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:71,m:480,v:125000,vm2:260.42,zone:"Urbano",sb:"Si",par:"Ricaurte"},
+      {id:72,m:535.9,v:92000,vm2:171.67,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:73,m:1000,v:95000,vm2:95,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:74,m:20000,v:2600000,vm2:130,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:75,m:2275,v:395000,vm2:173.63,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:76,m:1420,v:220000,vm2:154.93,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:77,m:368,v:92000,vm2:250,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:78,m:1915,v:190000,vm2:99.22,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:79,m:337.9,v:105000,vm2:310.74,zone:"Urbano",sb:"Si",par:"Ricaurte"},
+      {id:80,m:5000,v:350000,vm2:70,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:81,m:1214,v:170000,vm2:140.03,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:82,m:12000,v:1400000,vm2:116.67,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:83,m:2500,v:220000,vm2:88,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:84,m:200,v:53000,vm2:265,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:85,m:550,v:110000,vm2:200,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:86,m:364,v:75000,vm2:206.04,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:87,m:500,v:225000,vm2:450,zone:"Urbano",sb:"Si",par:"Ricaurte"},
+      {id:88,m:128,v:130000,vm2:1015.63,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:89,m:489,v:122400,vm2:250.31,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:90,m:21100,v:3785000,vm2:179.38,zone:"Rural",sb:"Si",par:"Ricaurte"},
+      {id:91,m:500,v:55000,vm2:110,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:92,m:4320,v:530000,vm2:122.69,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:93,m:1000,v:170000,vm2:170,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:94,m:647,v:150000,vm2:231.84,zone:"Urbano",sb:"Si",par:"San Joaquin"},
+      {id:95,m:262,v:80000,vm2:305.34,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:96,m:2835,v:550000,vm2:194,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:97,m:244.4,v:118000,vm2:482.82,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:98,m:518,v:175000,vm2:337.84,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:99,m:1636,v:458000,vm2:279.95,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:100,m:6115,v:1600000,vm2:261.65,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:101,m:1700,v:150000,vm2:88.24,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:102,m:4000,v:600000,vm2:150,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:103,m:450,v:115000,vm2:255.56,zone:"Urbano",sb:"Si",par:"San Joaquin"},
+      {id:104,m:450,v:150000,vm2:333.33,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:105,m:1500,v:150000,vm2:100,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:106,m:520,v:140000,vm2:269.23,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:107,m:2835,v:550000,vm2:194,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:108,m:3640,v:600000,vm2:164.84,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:109,m:3120,v:585000,vm2:187.5,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:110,m:5000,v:1150000,vm2:230,zone:"Urbano",sb:"Si",par:"San Joaquin"},
+      {id:111,m:2540,v:450000,vm2:177.17,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:112,m:3625,v:675000,vm2:186.21,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:113,m:210,v:62000,vm2:295.24,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:114,m:1388,v:222000,vm2:159.94,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:115,m:1420,v:170000,vm2:119.72,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:116,m:426.3,v:115000,vm2:269.76,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:117,m:5000,v:395000,vm2:79,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:118,m:5789,v:752570,vm2:130,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:119,m:8410,v:1500000,vm2:178.36,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:120,m:518,v:129500,vm2:250,zone:"Urbano",sb:"Si",par:"San Joaquin"},
+      {id:121,m:1951,v:117060,vm2:60,zone:"Rural",sb:"No",par:"San Joaquin"},
+      {id:122,m:1233,v:190000,vm2:154.1,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:123,m:20000,v:4600000,vm2:230,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:124,m:300,v:80000,vm2:266.67,zone:"Urbano",sb:"Si",par:"San Joaquin"},
+      {id:125,m:3867.6,v:890000,vm2:230.12,zone:"Rural",sb:"Si",par:"San Joaquin"},
+      {id:126,m:1278,v:332000,vm2:259.78,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:127,m:646,v:490000,vm2:758.51,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:128,m:416,v:155000,vm2:372.6,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:129,m:510,v:350000,vm2:686.27,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:130,m:426.3,v:440000,vm2:1032.14,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:131,m:343,v:180000,vm2:524.78,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:132,m:400,v:220000,vm2:550,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:133,m:440,v:220000,vm2:500,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:134,m:604,v:210000,vm2:347.68,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:135,m:841,v:160000,vm2:190.25,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:136,m:426.3,v:330000,vm2:774.1,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:137,m:2080,v:1500000,vm2:721.15,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:138,m:1214,v:170000,vm2:140.03,zone:"Rural",sb:"Si",par:"El Batan"},
+      {id:139,m:416,v:450000,vm2:1081.73,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:140,m:440,v:380000,vm2:863.64,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:141,m:1500,v:675000,vm2:450,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:142,m:244.4,v:230000,vm2:941.08,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:143,m:4320,v:2600000,vm2:601.85,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:144,m:841,v:250000,vm2:297.27,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:145,m:1000,v:600000,vm2:600,zone:"Urbano",sb:"Si",par:"El Batan"},
+      {id:146,m:300,v:60000,vm2:200,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:147,m:2100,v:280000,vm2:133.33,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:148,m:300,v:50000,vm2:166.67,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:149,m:1000,v:85000,vm2:85,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:150,m:1000,v:90000,vm2:90,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:151,m:2630,v:390000,vm2:148.29,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:152,m:1100,v:80000,vm2:72.73,zone:"Rural",sb:"No",par:"Turi"},
+      {id:153,m:3100,v:450000,vm2:145.16,zone:"Urbano",sb:"Si",par:"Turi"},
+      {id:154,m:450,v:80000,vm2:177.78,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:155,m:1000,v:85000,vm2:85,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:156,m:400,v:55000,vm2:137.5,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:157,m:535,v:58000,vm2:108.41,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:158,m:16667,v:1150000,vm2:69,zone:"Rural",sb:"No",par:"Turi"},
+      {id:159,m:768,v:95000,vm2:123.7,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:160,m:647,v:75000,vm2:115.92,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:161,m:364,v:60000,vm2:164.84,zone:"Urbano",sb:"Si",par:"Turi"},
+      {id:162,m:320,v:50000,vm2:156.25,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:163,m:1420,v:170000,vm2:119.72,zone:"Urbano",sb:"Si",par:"Turi"},
+      {id:164,m:250,v:35000,vm2:140,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:165,m:500,v:60000,vm2:120,zone:"Rural",sb:"Si",par:"Turi"},
+      {id:166,m:1000,v:32000,vm2:32,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:167,m:3000,v:65000,vm2:21.67,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:168,m:1000,v:35000,vm2:35,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:169,m:500,v:27000,vm2:54,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:170,m:2338,v:55000,vm2:23.52,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:171,m:1000,v:45000,vm2:45,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:172,m:1000,v:30000,vm2:30,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:173,m:1436,v:45000,vm2:31.34,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:174,m:1000,v:29000,vm2:29,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:175,m:500,v:35000,vm2:70,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:176,m:2500,v:65000,vm2:26,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:177,m:1400,v:40000,vm2:28.57,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:178,m:500,v:23000,vm2:46,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:179,m:250,v:18000,vm2:72,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:180,m:1000,v:35000,vm2:35,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:181,m:500,v:28000,vm2:56,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:182,m:2000,v:45000,vm2:22.5,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:183,m:2400,v:50000,vm2:20.83,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:184,m:250,v:16000,vm2:64,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:185,m:2500,v:65000,vm2:26,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:186,m:1000,v:38000,vm2:38,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:187,m:300,v:18000,vm2:60,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:188,m:2000,v:55000,vm2:27.5,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:189,m:1500,v:45000,vm2:30,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:190,m:250,v:25000,vm2:100,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:191,m:2500,v:45000,vm2:18,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:192,m:15000,v:350000,vm2:23.33,zone:"Rural",sb:"No",par:"Santa Isabel"},
+      {id:193,m:10000,v:220000,vm2:22,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:194,m:15000,v:450000,vm2:30,zone:"Rural",sb:"Si",par:"Santa Isabel"},
+      {id:195,m:753.4,v:24517,vm2:32.54,zone:"Rural",sb:"Si",par:"Santa Isabel"}
+    ];
+
+    const VAR_LABELS = {
+      vm2: { name: "Valor por m²", unit: "$/m²" },
+      m:   { name: "Metraje", unit: "m²" },
+      v:   { name: "Valor Total", unit: "$" }
+    };
+
+    function calcStats(arr) {
+      const n = arr.length;
+      if (n === 0) return null;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const min = sorted[0];
+      const max = sorted[n - 1];
+      const range = max - min;
+
+      const mean = arr.reduce((acc, x) => acc + x, 0) / n;
+      const median = n % 2 === 1
+        ? sorted[(n - 1) / 2]
+        : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+
+      const variance = n > 1
+        ? arr.reduce((acc, x) => acc + Math.pow(x - mean, 2), 0) / (n - 1)
+        : 0;
+      const std = Math.sqrt(variance);
+      const cv = mean !== 0 ? (std / mean) * 100 : 0;
+
+      const pearson = std !== 0 ? (3 * (mean - median)) / std : 0;
+
+      let kurtosis = 0;
+      if (n > 3 && std !== 0) {
+        const m4 = arr.reduce((acc, x) => acc + Math.pow((x - mean) / std, 4), 0);
+        const term1 = (n * (n + 1)) / ((n - 1) * (n - 2) * (n - 3));
+        const term2 = (3 * Math.pow(n - 1, 2)) / ((n - 2) * (n - 3));
+        kurtosis = term1 * m4 - term2;
+      }
+
+      const quantile = (q) => {
+        const pos = (sorted.length - 1) * q;
+        const base = Math.floor(pos);
+        const rest = pos - base;
+        return sorted[base + 1] !== undefined
+          ? sorted[base] + rest * (sorted[base + 1] - sorted[base])
+          : sorted[base];
+      };
+
+      const q1 = quantile(0.25);
+      const q3 = quantile(0.75);
+      const iqr = q3 - q1;
+      const lowerFence = q1 - 1.5 * iqr;
+      const upperFence = q3 + 1.5 * iqr;
+      const inliers = sorted.filter(x => x >= lowerFence && x <= upperFence);
+      const outliers = sorted.filter(x => x < lowerFence || x > upperFence);
+
+      return {
+        n, sorted, min, max, range, mean, median, variance, std, cv, pearson, kurtosis,
+        q1, q3, iqr,
+        whiskerMin: inliers.length ? inliers[0] : sorted[0],
+        whiskerMax: inliers.length ? inliers[inliers.length - 1] : sorted[sorted.length - 1],
+        outliers
+      };
+    }
+
+    function fmtNum(num, dec = 2) {
+      return Number(num).toLocaleString("es-EC", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function fmtCompact(num) {
+      const abs = Math.abs(num);
+      if (abs >= 1e9) return (num / 1e9).toFixed(2) + "B";
+      if (abs >= 1e6) return (num / 1e6).toFixed(2) + "M";
+      if (abs >= 1e3) return (num / 1e3).toFixed(1) + "k";
+      return num.toFixed(1);
+    }
+
+    function triggerPop(el) {
+      if (!el) return;
+      el.classList.remove("pop-anim");
+      void el.offsetWidth;
+      el.classList.add("pop-anim");
+    }
+
+    function buildBins(sorted) {
+      const n = sorted.length;
+      const k = Math.max(4, Math.round(1 + 3.322 * Math.log10(n)));
+      const min = sorted[0];
+      const max = sorted[n - 1];
+      const range = max - min || 1;
+      const width = range / k;
+      const bins = [];
+
+      for (let i = 0; i < k; i++) {
+        const low = min + i * width;
+        const high = i === k - 1 ? max + 0.0001 : min + (i + 1) * width;
+        const count = sorted.filter(v => v >= low && v < high).length;
+        bins.push({
+          low,
+          high: min + (i + 1) * width,
+          mid: (low + (min + (i + 1) * width)) / 2,
+          count
+        });
+      }
+      return bins;
+    }
+
+    function renderHistogram(bins, unit) {
+      const container = document.getElementById("histogramaContainer");
+      const maxCount = Math.max(...bins.map(b => b.count), 1);
+      const W = 460, H = 270, padL = 42, padR = 16, padT = 22, padB = 48;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const barW = plotW / bins.length;
+
+      let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+      svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>`;
+      svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>`;
+
+      bins.forEach((b, i) => {
+        const bh = (b.count / maxCount) * plotH;
+        const x = padL + i * barW + 2;
+        const y = H - padB - bh;
+        const w = Math.max(barW - 4, 4);
+
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="#3b82f6" rx="4">
+                  <title>[${fmtNum(b.low,1)} - ${fmtNum(b.high,1)} ${unit}]: ${b.count} terrenos</title>
+                </rect>`;
+        if (b.count > 0) {
+          svg += `<text x="${x + w / 2}" y="${y - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">${b.count}</text>`;
+        }
+        if (i % Math.ceil(bins.length / 5) === 0 || i === bins.length - 1) {
+          svg += `<text x="${x + w / 2}" y="${H - padB + 16}" text-anchor="middle" font-size="9" fill="#475569">${Math.round(b.low)}</text>`;
+        }
+      });
+
+      svg += `<text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Intervalos (${unit})</text>`;
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderPolygon(bins, unit) {
+      const container = document.getElementById("poligonoContainer");
+      const maxCount = Math.max(...bins.map(b => b.count), 1);
+      const W = 460, H = 270, padL = 42, padR = 16, padT = 22, padB = 48;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const stepX = plotW / bins.length;
+
+      const points = bins.map((b, i) => {
+        const cx = padL + i * stepX + stepX / 2;
+        const cy = H - padB - (b.count / maxCount) * plotH;
+        return { cx, cy, count: b.count, mid: b.mid };
+      });
+
+      const polyCoords = [
+        `${padL},${H - padB}`,
+        ...points.map(p => `${p.cx},${p.cy}`),
+        `${W - padR},${H - padB}`
+      ].join(" ");
+
+      const lineCoords = points.map(p => `${p.cx},${p.cy}`).join(" ");
+
+      let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+      svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>`;
+      svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>`;
+      svg += `<polygon points="${polyCoords}" fill="rgba(13, 148, 136, 0.18)" />`;
+      svg += `<polyline points="${lineCoords}" fill="none" stroke="#0d9488" stroke-width="2.6" />`;
+
+      points.forEach((p, i) => {
+        svg += `<circle cx="${p.cx}" cy="${p.cy}" r="4.5" fill="#0f766e" stroke="#fff" stroke-width="1.5">
+                  <title>Marca de clase ${fmtNum(p.mid,1)} ${unit}: ${p.count} terrenos</title>
+                </circle>`;
+        svg += `<text x="${p.cx}" y="${p.cy - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">${p.count}</text>`;
+        if (i % Math.ceil(points.length / 5) === 0 || i === points.length - 1) {
+          svg += `<text x="${p.cx}" y="${H - padB + 16}" text-anchor="middle" font-size="9" fill="#475569">${Math.round(p.mid)}</text>`;
+        }
+      });
+
+      svg += `<text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">Marca de Clase xi (${unit})</text>`;
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderBoxplot(filteredData, varKey, unit) {
+      const container = document.getElementById("boxplotContainer");
+      const groups = [...new Set(filteredData.map(d => d.par))];
+      const groupStats = groups.map(g => ({
+        name: g,
+        st: calcStats(filteredData.filter(d => d.par === g).map(d => d[varKey]))
+      })).filter(g => g.st && g.st.n > 0);
+
+      if (groupStats.length === 0) {
+        container.innerHTML = "<p>Sin datos para mostrar.</p>";
+        return;
+      }
+
+      const globalMin = Math.min(...groupStats.map(g => g.st.min));
+      const globalMax = Math.max(...groupStats.map(g => g.st.max));
+      const span = globalMax - globalMin || 1;
+
+      const W = 460, H = 270, padL = 86, padR = 20, padT = 18, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const rowH = plotH / groupStats.length;
+
+      const scaleX = val => padL + ((val - globalMin) / span) * plotW;
+
+      let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+      svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>`;
+      svg += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.2"/>`;
+
+      groupStats.forEach((g, idx) => {
+        const s = g.st;
+        const cy = padT + idx * rowH + rowH / 2;
+        const boxH = Math.min(20, rowH * 0.55);
+
+        const xWMin = scaleX(s.whiskerMin);
+        const xWMax = scaleX(s.whiskerMax);
+        const xQ1 = scaleX(s.q1);
+        const xQ3 = scaleX(s.q3);
+        const xMed = scaleX(s.median);
+
+        svg += `<text x="${padL - 8}" y="${cy + 3}" text-anchor="end" font-size="10" font-weight="600" fill="#334155">${g.name}</text>`;
+        svg += `<line x1="${xWMin}" y1="${cy}" x2="${xWMax}" y2="${cy}" stroke="#64748b" stroke-width="1.4"/>`;
+        svg += `<line x1="${xWMin}" y1="${cy - boxH/3}" x2="${xWMin}" y2="${cy + boxH/3}" stroke="#64748b" stroke-width="1.4"/>`;
+        svg += `<line x1="${xWMax}" y1="${cy - boxH/3}" x2="${xWMax}" y2="${cy + boxH/3}" stroke="#64748b" stroke-width="1.4"/>`;
+        svg += `<rect x="${xQ1}" y="${cy - boxH/2}" width="${Math.max(xQ3 - xQ1, 2)}" height="${boxH}" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.4" rx="2">
+                  <title>${g.name} | Q1: ${fmtNum(s.q1)} | Mediana: ${fmtNum(s.median)} | Q3: ${fmtNum(s.q3)} ${unit}</title>
+                </rect>`;
+        svg += `<line x1="${xMed}" y1="${cy - boxH/2}" x2="${xMed}" y2="${cy + boxH/2}" stroke="#1e3a8a" stroke-width="2.4"/>`;
+        s.outliers.forEach(o => {
+          svg += `<circle cx="${scaleX(o)}" cy="${cy}" r="2.8" fill="#dc2626" opacity="0.85">
+                    <title>Atípico (${g.name}): ${fmtNum(o)} ${unit}</title>
+                  </circle>`;
+        });
+      });
+
+      svg += `<text x="${padL}" y="${H - 12}" font-size="9" fill="#475569">${fmtNum(globalMin, 0)}</text>`;
+      svg += `<text x="${W - padR}" y="${H - 12}" text-anchor="end" font-size="9" fill="#475569">${fmtNum(globalMax, 0)} ${unit}</text>`;
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function updateDashboard() {
+      const varKey = document.getElementById("varSelect").value;
+      const parroquia = document.getElementById("parroquiaSelect").value;
+      const zona = document.getElementById("zonaSelect").value;
+      const servicios = document.getElementById("serviciosSelect").value;
+      const unit = VAR_LABELS[varKey].unit;
+
+      const filtered = DATA.filter(d => {
+        if (parroquia !== "TODAS" && d.par !== parroquia) return false;
+        if (zona !== "TODAS" && d.zone !== zona) return false;
+        if (servicios !== "TODOS" && d.sb !== servicios) return false;
+        return true;
+      });
+
+      const badge = document.getElementById("badgeRegistros");
+      badge.textContent = `Mostrando: ${filtered.length} terrenos`;
+      triggerPop(badge);
+
+      document.querySelectorAll(".pin, .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.par === parroquia);
+      });
+
+      const values = filtered.map(d => d[varKey]);
+      const st = calcStats(values);
+
+      if (!st) {
+        ["kpiRango", "kpiVarianza", "kpiCV", "kpiCurtosis", "kpiStd", "kpiPearson"].forEach(id => {
+          document.getElementById(id).textContent = "N/A";
+        });
+        return;
+      }
+
+      const elRango = document.getElementById("kpiRango");
+      elRango.textContent = `${fmtNum(st.range, 2)} ${unit}`;
+      document.getElementById("kpiMinMax").textContent = `Mín: ${fmtNum(st.min, 1)} | Máx: ${fmtNum(st.max, 1)}`;
+      triggerPop(elRango);
+
+      const elVar = document.getElementById("kpiVarianza");
+      elVar.textContent = fmtCompact(st.variance);
+      document.getElementById("kpiVarDesc").textContent = `s² = ${fmtNum(st.variance, 2)}`;
+      triggerPop(elVar);
+
+      const elCV = document.getElementById("kpiCV");
+      elCV.textContent = `${fmtNum(st.cv, 2)}%`;
+      document.getElementById("kpiCVDesc").textContent = st.cv > 30
+        ? "Alta heterogeneidad en los terrenos"
+        : "Dispersión moderada/homogénea";
+      triggerPop(elCV);
+
+      const elCurt = document.getElementById("kpiCurtosis");
+      elCurt.textContent = fmtNum(st.kurtosis, 2);
+      document.getElementById("kpiCurtDesc").textContent = st.kurtosis > 0
+        ? "Leptocúrtica (colas pesadas / valores extremos)"
+        : (st.kurtosis < 0 ? "Platicúrtica (más aplanada)" : "Mesocúrtica");
+      triggerPop(elCurt);
+
+      const elStd = document.getElementById("kpiStd");
+      elStd.textContent = `${fmtNum(st.std, 2)} ${unit}`;
+      document.getElementById("kpiMediaSub").textContent = `Media: ${fmtNum(st.mean, 2)} | Mediana: ${fmtNum(st.median, 2)}`;
+      triggerPop(elStd);
+
+      const elPear = document.getElementById("kpiPearson");
+      elPear.textContent = fmtNum(st.pearson, 2);
+      document.getElementById("kpiPearsonDesc").textContent = st.pearson > 0.1
+        ? "Sesgo positivo (cola hacia valores altos)"
+        : (st.pearson < -0.1 ? "Sesgo negativo" : "Distribución casi simétrica");
+      triggerPop(elPear);
+
+      const allParroquias = ["San Joaquin", "Tarqui", "Ricaurte", "El Valle", "Turi", "El Batan", "Santa Isabel"];
+      const tbody = document.getElementById("tablaResumenBody");
+      tbody.innerHTML = allParroquias.map(p => {
+        const sub = DATA.filter(d => d.par === p && (zona === "TODAS" || d.zone === zona) && (servicios === "TODOS" || d.sb === servicios));
+        const pst = calcStats(sub.map(x => x[varKey]));
+        if (!pst) return "";
+        const isSel = parroquia === p ? "selected-row" : "";
+        return `<tr class="${isSel}" onclick="selectParroquia('${p}')">
+          <td><strong>${p}</strong></td>
+          <td>${pst.n}</td>
+          <td>${fmtCompact(pst.range)}</td>
+          <td>${fmtCompact(pst.variance)}</td>
+          <td>${fmtNum(pst.cv, 1)}%</td>
+        </tr>`;
+      }).join("");
+
+      const bins = buildBins(st.sorted);
+      document.getElementById("histClasesLabel").textContent = `${bins.length} clases · ${VAR_LABELS[varKey].name}`;
+      renderHistogram(bins, unit);
+      renderBoxplot(filtered, varKey, unit);
+      renderPolygon(bins, unit);
+    }
+
+    function selectParroquia(par) {
+      const sel = document.getElementById("parroquiaSelect");
+      sel.value = (sel.value === par) ? "TODAS" : par;
+      updateDashboard();
+    }
+
+    document.getElementById("varSelect").addEventListener("change", updateDashboard);
+    document.getElementById("parroquiaSelect").addEventListener("change", updateDashboard);
+    document.getElementById("zonaSelect").addEventListener("change", updateDashboard);
+    document.getElementById("serviciosSelect").addEventListener("change", updateDashboard);
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      document.getElementById("varSelect").value = "vm2";
+      document.getElementById("parroquiaSelect").value = "TODAS";
+      document.getElementById("zonaSelect").value = "TODAS";
+      document.getElementById("serviciosSelect").value = "TODOS";
+      updateDashboard();
+    });
+
+    document.querySelectorAll(".pin, .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectParroquia(btn.dataset.par));
+    });
+
+    updateDashboard();
+  </script>
+</body>
+</html>
+
